@@ -50,3 +50,11 @@ def mess(d,cx,cy,t):
     for q in range(9):
         x=cx-300+q*75+math.sin(q*3.1)*30; y=cy+math.sin(q*1.7)*40+math.sin(t*2+q)*6
         d.ellipse([x-38,y-26,x+38,y+26],fill=(245,245,245)); d.ellipse([x-22,y-34,x+22,y+10],fill=WHITE)
+def table(d,y,c=(150,100,60)):
+    d.rectangle([80,y,W-80,y+30],fill=c); d.rectangle([140,y+30,170,y+300],fill=c); d.rectangle([W-170,y+30,W-140,y+300],fill=c)
+def cup(d,x,y,ang=0,c=(240,120,140)):
+    L=Image.new('RGBA',(140,160),(0,0,0,0)); dd=ImageDraw.Draw(L); dd.rounded_rectangle([20,20,120,140],radius=18,fill=c); dd.rectangle([20,20,120,40],fill=(255,255,255))
+    L=L.rotate(ang,expand=True,resample=Image.BICUBIC); return L,(int(x-L.width/2),int(y-L.height/2))
+def zzz(d,x,y,t):
+    for q in range(3):
+        ph=(t*0.7+q/3)%1; d.text((x+ph*80,y-ph*160),'z',font=F(int(50+40*q)),fill=WHITE,anchor='mm')
