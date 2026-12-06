@@ -27,3 +27,18 @@ def flower(d,x,y,s,c=(255,110,160)):
     for q in range(5):
         a=q*2*math.pi/5; d.ellipse([x+math.cos(a)*22*s-16*s,y+math.sin(a)*22*s-16*s,x+math.cos(a)*22*s+16*s,y+math.sin(a)*22*s+16*s],fill=c)
     d.ellipse([x-12*s,y-12*s,x+12*s,y+12*s],fill=YEL)
+def person(d,x,y,s=1.0,yawn=0.0,shirt=None):
+    shirt=shirt or NAVY
+    d.rounded_rectangle([x-140*s,y+40*s,x+140*s,y+420*s],radius=int(70*s),fill=shirt)
+    d.ellipse([x-95*s,y-180*s,x+95*s,y+20*s],fill=(240,200,170))
+    d.ellipse([x-45*s,y-110*s,x-25*s,y-90*s],fill=NAVY); d.ellipse([x+25*s,y-110*s,x+45*s,y-90*s],fill=NAVY)
+    m=8+50*yawn; d.ellipse([x-25*s,y-55*s,x+25*s,y-55*s+m*s],fill=(120,40,40))
+def compass(d,cx,cy,r,ang=0):
+    d.ellipse([cx-r,cy-r,cx+r,cy+r],fill=WHITE,outline=NAVY,width=int(r/20)+2)
+    a=math.radians(ang); L=r*0.65
+    tip=(cx+math.sin(a)*L,cy-math.cos(a)*L); tail=(cx-math.sin(a)*L,cy+math.cos(a)*L)
+    px,py=math.cos(a)*r*0.13,math.sin(a)*r*0.13
+    d.polygon([tip,(cx-px,cy-py),(cx+px,cy+py)],fill=RED); d.polygon([tail,(cx-px,cy-py),(cx+px,cy+py)],fill=NAVY)
+    d.text((cx,cy-r*0.82),'N',font=F(int(r*0.22)),fill=RED,anchor='mm'); d.text((cx,cy+r*0.82),'S',font=F(int(r*0.22)),fill=NAVY,anchor='mm')
+def heart(d,x,y,s,c=(255,110,140)):
+    d.polygon([(x,y+60*s),(x-70*s,y-10*s),(x-35*s,y-55*s),(x,y-25*s),(x+35*s,y-55*s),(x+70*s,y-10*s)],fill=c)
