@@ -7,7 +7,7 @@ El dinero más rápido sale de lo que ya existe: vender el Journal de Trading, c
 Las 3 jugadas de esta semana:
 
 1. **Journal de Trading:** ya está publicado; falta que Norlan active el cobro en Gumroad (datos fiscales, solo él). Unos $12 netos por venta.
-2. **NorWeb:** seguimiento a los 16 negocios contactados y 10 nuevos por día. $400 por página + $40/mes cada cliente.
+2. **NorWeb:** seguimiento a los 16 negocios contactados y nuevos contactos a un ritmo prudente, para no parecer spam. $400 por página + $40/mes cada cliente.
 3. **FurGlow + Huellitas:** cada video lleva enlace a la tienda. Meta: 5–7 pedidos al mes para cubrir los $68 fijos de la tienda.
 
 Todo lo hacemos Claude y Poly, salvo lo que toca dinero o datos personales de Norlan (sección final).
@@ -19,7 +19,7 @@ Ordenado por qué tan rápido llega el primer dólar. Los ingresos son rangos re
 | # | Negocio | Costo inicial | Primer dólar | Ingreso realista | Lo hacemos nosotros | Lo decide Norlan |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Journal de Trading (Gumroad) | $0 | Días | ~$12 netos por venta | Contenido en yessua_n y enlaces | Activar cobro en Gumroad y aprobar cada publicación |
-| 2 | NorWeb: páginas para negocios | $0 | 2–8 semanas | 0–2 clientes: $400 + $40/mes cada uno | Prospectos (10/día), demos, seguimiento | Precio final y aceptar clientes |
+| 2 | NorWeb: páginas para negocios | $0 | 2–8 semanas | 0–2 clientes: $400 + $40/mes cada uno | Prospectos a ritmo prudente, demos, seguimiento | Precio final y aceptar clientes |
 | 3 | FurGlow con tráfico de Huellitas | $0 extra | Semanas | Meta 5–7 pedidos/mes ($68 fijos cubiertos) | 2 videos diarios, enlaces, mejoras de la tienda | Precios y stock |
 | 4 | Pack de indicadores Pine Script | $0 | 1–2 semanas | 2–8 ventas/mes a $49 (~$42 netos) | Empacar indicadores y PDF de riesgo | Aprobar que se vendan |
 | 5 | Planificador de mascotas en Etsy | ~$1 | 2–4 semanas | $0–150/mes | Diseño, 5 anuncios, videos | Abrir cuenta Etsy (datos de pago) |
@@ -31,12 +31,12 @@ Ordenado por qué tan rápido llega el primer dólar. Los ingresos son rangos re
 **Huellitas Curiosas (YouTube + TikTok).** Su valor es llevar compradores a FurGlow, no los anuncios.
 
 - YouTube paga anuncios con 1,000 suscriptores y 10 millones de vistas de Shorts en 90 días. Desde el 1 de febrero de 2027 los canales nuevos necesitarán 20 millones. Un nivel menor (500 suscriptores, 3 millones de vistas) da membresías y propinas, no anuncios.
-- El programa de pagos de TikTok pide 10,000 seguidores, 100,000 vistas en 30 días, videos de al menos 1 minuto y cuenta personal. Hoy no califica: la cuenta es de tienda y los videos duran 45–55 segundos.
-- Acción: cada video lleva enlace a FurGlow y, cuando el producto no esté en la tienda, un enlace de afiliado de Amazon (mascotas paga 3% en EE. UU.).
+- El programa de pagos de TikTok pide 10,000 seguidores, 100,000 vistas en 30 días, videos de al menos 1 minuto y cuenta personal. Hoy no califica: la cuenta es de tienda y los videos duran menos de 1 minuto.
+- Acción: en YouTube cada video lleva enlace a FurGlow en la descripción; en TikTok el enlace va en la bio y, cuando el producto no esté en la tienda, un enlace de afiliado de Amazon (mascotas paga 3% en EE. UU.).
 
 **FurGlow.** Meta inicial: 5–7 pedidos al mes. Pendientes: garantía de 30 días junto al botón de compra y fecha estimada de entrega. TikTok funciona como vitrina; el cobro se queda en Shopify (TikTok Shop exige su propia logística y choca con Zendrop).
 
-**NorWeb Studio.** Paquete de $400 por página + $40/mes de mantenimiento. Con contacto en frío cierra 1–3 de cada 100. Seguimos con 10 contactos por día en South Lake Tahoe y, después, Los Ángeles.
+**NorWeb Studio.** Paquete de $400 por página + $40/mes de mantenimiento. Con contacto en frío cierra 1–3 de cada 100. Seguimos contactando a ritmo prudente (sin cuota fija, para no parecer spam) en South Lake Tahoe y, después, Los Ángeles.
 
 **yessua_n (trading).** El dinero rápido es el Journal ya publicado. El afiliado de Apex queda para cuando lo aprueben. No se publica nada sin el OK de Norlan.
 
