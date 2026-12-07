@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negocio Listo — Kit Menú</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly shop counter, confident, plain Spanish.
+   IDEA: a stack of printed menus fanned on the counter, ready to take.
+   PICTURE: the three real menu templates, fanned like paper.
+   COLOUR and TYPE: tomato red field, marigold accent, warm ink; Fraunces + Inter.
+   LAYOUT: red hero band with the fanned menus, then how it works, what's inside, price, FAQ. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17110e);--ink:light-dark(#1f1612,#f6eee8);--mut:light-dark(#5f514a,#c7b8ae);--red:#b8321f;--red2:light-dark(#fbeae6,#2a1a15);--gold:#f4b942;--line:light-dark(#eadcd5,#3a2a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none;border:0;font-size:16px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.pilot{background:#1f1612;color:#f6eee8;text-align:center;font-size:13.5px;padding:8px 16px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);background:var(--red);color:#fff}
+.brand{font-family:Fraunces,serif;font-weight:800;font-size:24px;display:flex;gap:10px;align-items:center}
+.brand i{width:30px;height:30px;border-radius:8px;background:var(--gold);display:inline-block;transform:rotate(-8deg)}
+nav a{color:#fff;text-decoration:none;font-weight:500;padding:8px 4px}
+.hero{background:var(--red);color:#fff;padding-top:clamp(20px,3vw,40px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(36px,5.2vw,58px)}
+.hero p{font-size:18px;max-width:46ch;color:#ffe9e2;margin:16px 0 24px}
+.hero .btn{background:var(--gold);color:#1f1612}
+.hero small{display:block;margin-top:12px;color:#ffd7cc}
+.fan{position:relative;height:clamp(340px,38vw,470px)}
+.fan img{position:absolute;width:46%;top:8%;border-radius:6px;box-shadow:0 22px 40px rgba(0,0,0,.35);background:#fff;transition:transform .4s}
+.fan img:nth-child(1){left:2%;transform:rotate(-9deg)}.fan img:nth-child(2){left:27%;top:2%;z-index:2}.fan img:nth-child(3){left:52%;transform:rotate(8deg)}
+.fan:hover img:nth-child(1){transform:rotate(-12deg) translateX(-10px)}.fan:hover img:nth-child(3){transform:rotate(11deg) translateX(10px)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<div class="pilot">Piloto interno de Negocio Listo — página de prueba, todavía sin publicar.</div>
+<nav><div class="brand"><i aria-hidden="true"></i>Negocio Listo</div><div><a href="#como">Cómo funciona</a> · <a href="#precio">Precio</a> · <a href="#preguntas">Preguntas</a></div></nav>
+<header class="hero band"><div class="wrap">
+  <div>
+    <h1>Tu menú bonito, listo en 10 minutos</h1>
+    <p>Plantillas de menú en español para taquerías, cafés y restaurantes. Cambias los nombres y los precios, pones tu logo y lo imprimes o lo mandas por WhatsApp.</p>
+    <a class="btn" href="#precio">Ver el Kit Menú — $9</a>
+    <small>Se editan gratis en Google Slides o PowerPoint. No necesitas saber diseño.</small>
+  </div>
+  <div class="fan" aria-label="Las tres plantillas del Kit Menú">
+    <img src="menu-taqueria.png" alt="Plantilla de menú para taquería">
+    <img src="menu-cafe.png" alt="Plantilla de menú para café">
+    <img src="menu-restaurante.png" alt="Plantilla de menú para restaurante familiar">
+  </div>
+</div></header>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+.step{border:1px solid var(--line);border-radius:18px;padding:22px}
+.step b{display:flex;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;align-items:center;justify-content:center;font-family:Fraunces,serif;font-size:20px;margin-bottom:12px}
+.step h3{font-size:22px;margin-bottom:6px}.step p{margin:0;color:var(--mut)}
+h2{font-size:clamp(30px,3.6vw,40px)}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="band" id="como"><div class="wrap">
+  <h2>Tres pasos y listo</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Descargas el kit</h3><p>Recibes tres diseños editables y una vista previa en PDF de cada uno.</p></div>
+    <div class="step"><b>2</b><h3>Cambias tus datos</h3><p>Abres el archivo en Google Slides (gratis) o PowerPoint y escribes tus platillos, precios y horario.</p></div>
+    <div class="step"><b>3</b><h3>Lo usas donde quieras</h3><p>Descárgalo en PDF para imprimir o en imagen para Instagram, Facebook y WhatsApp.</p></div>
+  </div>
+</div></section>
+
+<style>
+.inside{background:var(--red2)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+.card{background:var(--bg);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.card img{width:100%;display:block;aspect-ratio:8.5/11;object-fit:cover}
+.card div{padding:16px 18px}.card h3{font-size:21px}.card p{margin:4px 0 0;color:var(--mut);font-size:15px}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+<section class="band inside"><div class="wrap">
+  <h2>Qué trae el Kit Menú</h2>
+  <div class="grid">
+    <div class="card"><img src="menu-taqueria.png" alt="Menú de taquería"><div><h3>Taquería</h3><p>Rojo y dorado, secciones de tacos, burritos y bebidas.</p></div></div>
+    <div class="card"><img src="menu-cafe.png" alt="Menú de café"><div><h3>Café y panadería</h3><p>Tonos café, para bebidas, pan dulce y desayunos.</p></div></div>
+    <div class="card"><img src="menu-restaurante.png" alt="Menú de restaurante"><div><h3>Restaurante familiar</h3><p>Verde azulado, con entradas, platos fuertes y postres.</p></div></div>
+  </div>
+  <p style="color:var(--mut);font-size:14px;margin-top:14px">Los nombres de negocios y precios de las imágenes son de ejemplo.</p>
+</div></section>
+
+<style>
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.tag{border:2px solid var(--red);border-radius:22px;padding:28px}
+.tag .n{font-family:Fraunces,serif;font-size:56px;font-weight:800;color:var(--red);line-height:1}
+.tag ul{padding-left:20px;margin:14px 0 20px}.tag li{margin:4px 0}
+.tag .btn{background:var(--red);color:#fff;width:100%}
+@media(max-width:760px){.price{grid-template-columns:1fr}}
+</style>
+<section class="band" id="precio"><div class="wrap price">
+  <div><h2>Un pago, tuyo para siempre</h2><p style="color:var(--mut);max-width:48ch">Sin suscripción. Lo descargas una vez y lo editas las veces que quieras cuando cambien tus precios o tu menú.</p></div>
+  <div class="tag">
+    <div class="n">$9</div><div style="color:var(--mut)">Precio de lanzamiento propuesto</div>
+    <ul><li>3 plantillas de menú editables (.pptx)</li><li>Vista previa en PDF de cada una</li><li>Guía corta en español para editarlas</li><li>Formato carta, listo para imprimir</li></ul>
+    <button class="btn" id="buy" type="button">Comprar el Kit Menú</button>
+    <p id="buymsg" role="status" style="margin:10px 0 0;font-size:14px;color:var(--mut)"></p>
+  </div>
+</div></section>
+
+<style>
+#preguntas details{border-bottom:1px solid var(--line);padding:14px 0}
+#preguntas summary{font-weight:700;cursor:pointer;min-height:32px}
+#preguntas p{color:var(--mut);margin:8px 0 0;max-width:70ch}
+footer{background:#1f1612;color:#d9cbc2;font-size:14px}
+</style>
+<section class="band" id="preguntas"><div class="wrap">
+  <h2>Preguntas</h2>
+  <details><summary>¿Necesito PowerPoint?</summary><p>No. Sube el archivo a Google Drive y ábrelo con Google Slides, que es gratis.</p></details>
+  <details><summary>¿Puedo poner mi logo y mis colores?</summary><p>Sí. Borra el círculo "TU LOGO", inserta tu imagen y cambia los colores de los fondos.</p></details>
+  <details><summary>¿Cómo lo mando por WhatsApp?</summary><p>En Google Slides elige Archivo → Descargar → PNG y manda esa imagen.</p></details>
+  <details><summary>¿Y si quiero una página web completa?</summary><p>Nuestro estudio hermano, NorWeb Studio, hace páginas web para pequeños negocios.</p></details>
+</div></section>
+<footer class="band"><div class="wrap">Negocio Listo · Plantillas para pequeños negocios · Piloto, diciembre 2026</div></footer>
+<script>{const b=document.getElementById('buy'),m=document.getElementById('buymsg');b.addEventListener('click',()=>{m.textContent='Este es el piloto: el botón se conectará a la tienda cuando Norlan apruebe el lanzamiento.'})}</script>
+</body>
+</html>
