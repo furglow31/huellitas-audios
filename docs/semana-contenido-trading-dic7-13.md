@@ -1,7 +1,7 @@
 # Semana de contenido de trading — @yessua_n
 **Semana del lunes 7 al domingo 13 de diciembre de 2026 · 5 piezas · todo en español · faceless**
 
-Reglas de la semana: publicar entre 6 y 8 pm PT (hora de Nicaragua y de la costa oeste), una sola pieza por día, nada de ráfagas. Los memes salen **sin audio y sin texto quemado** — Norlan pone el sonido y la letra en CapCut; aquí va el texto exacto que debe poner. El objetivo de la semana: mover la audiencia hacia latinos y llevar tráfico al **journal gratis de la bio**.
+Reglas de la semana: publicar entre 6 y 8 pm PT (hora de Nicaragua y de la costa oeste), una sola pieza por día, nada de ráfagas. **Los clips de los memes salen SOLO de Pexels o Pixabay (gratis, sin derechos) — nada de clips sacados de internet, porque Instagram baja lo que trae contenido con derechos.** Los memes salen **sin audio y sin texto quemado** — Norlan pone el sonido y la letra en CapCut; aquí va el texto exacto que debe poner. El objetivo de la semana: mover la audiencia hacia latinos y llevar tráfico al **journal gratis de la bio**.
 
 ---
 
@@ -40,6 +40,8 @@ Reglas de la semana: publicar entre 6 y 8 pm PT (hora de Nicaragua y de la costa
 >
 > ¿Cuál es la lección más cara que te ha dado el mercado? Te leo en los comentarios 👇
 >
+> No es consejo financiero.
+>
 > 📓 El journal donde anoto cada trade (y cada error) está GRATIS en el enlace de mi bio.
 
 **Hashtags:** #trading #futuros #cuentasfondeadas #gestionderiesgo #traderlatino #nasdaq #psicologiadeltrading #tradingenespañol
@@ -49,10 +51,10 @@ Reglas de la semana: publicar entre 6 y 8 pm PT (hora de Nicaragua y de la costa
 ---
 
 ## 2 · Miércoles 9 — Meme: «yo esperando la confirmación»
-**Formato:** meme · clip fresco de internet
+**Formato:** meme · clip gratis de Pexels o Pixabay
 **Objetivo:** alcance y compartidos (el formato que ya le funcionó: el meme de BTC llegó a 1,262 de alcance)
 
-**Clip a buscar/recortar (material NUEVO):** clip de una persona mirando fijamente algo sin parpadear, esperando (tipo «hombre mirando el reloj / esperando nervioso»). 6–9 segundos, sin audio, sin texto — Norlan lo arma en CapCut.
+**Clip a buscar en Pexels o Pixabay (material gratis, sin derechos):** clip de una persona mirando fijamente algo sin parpadear, esperando (tipo «hombre mirando el reloj / esperando nervioso»). 6–9 segundos, sin audio, sin texto — Norlan lo arma en CapCut.
 
 **Texto que Norlan pone en CapCut:**
 - Arriba (todo el clip): «POV: pusiste la orden y estás esperando que el precio toque tu entrada»
@@ -64,6 +66,8 @@ Reglas de la semana: publicar entre 6 y 8 pm PT (hora de Nicaragua y de la costa
 > ¿Team «espero mi entrada» o team «entro donde sea»? 👇
 >
 > 📓 Journal de trading GRATIS en mi bio — para que anotes hasta los trades que NO tomaste.
+>
+> No es consejo financiero.
 
 **Hashtags:** #memetrading #tradinghumor #traderlatino #futuros #cuentasfondeadas #nasdaq #tradingenespañol #humortrader
 
@@ -99,6 +103,8 @@ Reglas de la semana: publicar entre 6 y 8 pm PT (hora de Nicaragua y de la costa
 > ¿Quieres la parte 2 con el FVG? Comenta «FVG» 👇
 >
 > 📓 Mi journal de trading está GRATIS en la bio.
+>
+> No es consejo financiero.
 
 **Hashtags:** #trading #ict #bos #fvg #smartmoney #futuros #cuentasfondeadas #tradingenespañol
 
@@ -107,10 +113,10 @@ Reglas de la semana: publicar entre 6 y 8 pm PT (hora de Nicaragua y de la costa
 ---
 
 ## 4 · Sábado 12 — Meme: «la vela de las 9:30 am»
-**Formato:** meme · clip fresco de internet
+**Formato:** meme · clip gratis de Pexels o Pixabay
 **Objetivo:** alcance y compartidos (sábado = día de scroll y memes)
 
-**Clip a buscar/recortar (material NUEVO):** clip de algo/alguien que sale disparado de golpe (una explosión de movimiento: corredor que arranca, gato que salta, puerta que se abre de golpe). 5–8 segundos, sin audio, sin texto — Norlan lo arma en CapCut.
+**Clip a buscar en Pexels o Pixabay (material gratis, sin derechos):** clip de algo/alguien que sale disparado de golpe (una explosión de movimiento: corredor que arranca, gato que salta, puerta que se abre de golpe). 5–8 segundos, sin audio, sin texto — Norlan lo arma en CapCut.
 
 **Texto que Norlan pone en CapCut:**
 - Inicio: «Yo, tranquilo, esperando mi setup en la apertura de Nueva York»
@@ -124,6 +130,8 @@ Reglas de la semana: publicar entre 6 y 8 pm PT (hora de Nicaragua y de la costa
 > ¿Operas la apertura o esperas que se calme? 👇
 >
 > 📓 Journal GRATIS en mi bio, pa' que la vela no te agarre sin plan.
+>
+> No es consejo financiero.
 
 **Hashtags:** #memetrading #tradinghumor #aperturadeny #nasdaq #futuros #traderlatino #cuentasfondeadas #tradingenespañol
 
@@ -153,6 +161,8 @@ Reglas de la semana: publicar entre 6 y 8 pm PT (hora de Nicaragua y de la costa
 > Tengo 7 cuentas fondeadas y ninguna se cuida sola: se cuida con datos.
 >
 > 👉 Descarga el journal GRATIS en el enlace de mi bio. Y si quieres el completo, ahí mismo está la versión PRO.
+>
+> No es consejo financiero.
 
 **Hashtags:** #journaldetrading #trading #futuros #cuentasfondeadas #apex #gestionderiesgo #traderlatino #tradingenespañol
 
