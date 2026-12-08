@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agencia Nicaragua — Panel del director</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1720">
 <style>
 :root{--bg:#0f1720;--card:#17212c;--line:#263443;--ink:#eef3f7;--mut:#93a4b5;--acc:#2fbf8f;--yel:#f2b84b;--red:#e8604c;--blue:#4a9eff}
 *{box-sizing:border-box}
@@ -47,7 +50,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
 </style>
 </head>
 <body>
-<header><h1>Agencia Nicaragua · Panel del director</h1><span class="pill">MODO ENSAYO · nada activo</span></header>
+<header><h1>Agencia Nicaragua · Panel del director</h1><button id="inst" class="sm hide">Instalar app</button><span class="pill">MODO ENSAYO · nada activo</span></header>
 <main>
 <div id="status" class="card mut">Cargando datos…</div>
 
@@ -92,6 +95,11 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
 <section id="v-ajustes" class="hide">
   <h2>Ajustes</h2>
   <div class="card"><b>Nombres de las 5 tiendas</b><p class="mut">Cada anuncio abre el WhatsApp único con el código de su tienda (T1 a T5). Así se sabe qué tienda trajo cada venta.</p><div id="tNames"></div></div>
+  <div class="card" style="margin-top:12px"><b>Tenerla como app</b>
+    <p class="mut" style="margin:6px 0 0"><b>Computadora:</b> abre esta página en la app de escritorio de Claude y toca "Instalar app" arriba. Queda con su propio ícono y su ventana.</p>
+    <p class="mut" style="margin:6px 0 0"><b>iPhone:</b> abre el enlace en Safari, toca Compartir y luego "Agregar a pantalla de inicio".</p>
+    <p class="mut" style="margin:6px 0 0"><b>Android:</b> abre el enlace en Chrome, toca el menú ⋮ y luego "Agregar a la pantalla principal".</p>
+  </div>
   <div class="card" style="margin-top:12px"><b>Lo que falta para activar</b>
     <ul class="mut" style="margin:8px 0 0 18px;padding:0">
       <li>Número nuevo de WhatsApp (+505) en un teléfono en Nicaragua</li>
@@ -223,6 +231,9 @@ $('#addGas').onclick=()=>dlg('Nuevo gasto',[{k:'concepto',l:'Concepto',req:1},{k
 $('#tNames').addEventListener('click',e=>{const t=e.target.dataset.savet;if(!t)return;save('tiendas',t,{nombre:$('#n_'+t).value.trim()})});
 
 render();
+(async()=>{try{const dk=await claude.use('desktop');
+if(dk&&dk.app&&dk.app.dock){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#0f1720';x.fillRect(0,0,256,256);x.fillStyle='#2fbf8f';x.beginPath();x.arc(128,128,96,0,7);x.fill();x.fillStyle='#0f1720';x.font='bold 84px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('AN',128,134);dk.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{});}
+const st=dk&&dk.install&&await dk.install.state();const b=$('#inst');if(st==='available'){b.classList.remove('hide');b.onclick=()=>dk.install.request()}else if(st==='installed'&&dk.install.open){b.textContent='Abrir app';b.classList.remove('hide');b.onclick=()=>dk.install.open()}}catch(e){}})();
 (async()=>{
   const st=$('#status');
   const timer=setTimeout(()=>{st.textContent='La base de datos tarda en responder. Revisa tu conexión.'},10000);
