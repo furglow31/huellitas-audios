@@ -9,3 +9,11 @@
   - Ajustes: nombres de las tiendas T1 a T5 y lo que falta para activar.
 - Los datos actuales son de EJEMPLO (llevan "(ejemplo)" en el nombre). Se borran antes de activar.
 - Nada está conectado a WhatsApp ni a Facebook. Las vendedoras de IA y los demás agentes se conectan solo con la orden de Norlan.
+
+## Cambios del 2026-12-08 (noche, de Clau, con el briefing de Poly)
+- Cada pedido registra el envío: **Driver propio** o **Cargotrans** (al crearlo y en la tarjeta). Sale en la ficha del driver y en Cuentas (entregas por driver / por Cargotrans).
+- **Rechazos**: al marcar un pedido como rechazado se suma al conteo del pedido, se pregunta el motivo (opcional) y aparece el botón **Reagendar** (nuevo día/hora y medio de envío; vuelve a «confirmado»). Inicio muestra «Rechazados por reagendar»; Cuentas, «Rechazos en el periodo».
+- **Factura por venta**: botón Factura en cada pedido, escrita y/o foto (la foto se achica antes de guardarse).
+- **Pídele al panel** (Inicio): escribir o dictar «producto … costo … precio … stock …» o «gasto … monto … a …»; abre el formulario lleno para que Norlan confirme. El chat de voz con Poly como voz queda para la activación.
+- Si un pedido entregado se regresa a otro estado, el stock se devuelve.
+- «Lo que falta para activar»: decidir si se usa la línea Pgoods (+505 5808 6987) o un número nuevo.

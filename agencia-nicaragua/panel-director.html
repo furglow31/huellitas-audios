@@ -62,6 +62,10 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
 <div id="status" class="card mut">Cargando datos…</div>
 
 <section id="v-inicio">
+  <div class="card" style="margin-bottom:16px"><b>Pídele al panel</b>
+    <p class="mut" style="margin:4px 0 8px">Escribe o dicta. Ejemplos: «producto pelota costo 250 precio 500 stock 10» · «gasto gasolina 350 a driver». Siempre te muestra el formulario lleno para que confirmes.</p>
+    <div class="row"><input id="cmd" placeholder="¿Qué quieres agregar?" style="flex:1"><button id="mic" class="sec" title="Dictar">🎤</button><button id="cmdGo">Listo</button></div>
+    <div id="cmdMsg" class="mut" style="margin-top:6px"></div></div>
   <h2>Hoy</h2>
   <div class="grid" id="kpis"></div>
   <h2 style="margin-top:22px">Semáforo de las tiendas</h2>
@@ -121,12 +125,11 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
   </div>
   <div class="card" style="margin-top:12px"><b>Lo que falta para activar</b>
     <ul class="mut" style="margin:8px 0 0 18px;padding:0">
-      <li>Número nuevo de WhatsApp (+505) en un teléfono en Nicaragua</li>
+      <li>Decidir el número: la línea actual de tus vendedoras («Pgoods», +505 5808 6987) o uno nuevo (+505)</li>
       <li>Tu persona física en Nicaragua y su WhatsApp</li>
       <li>El primer inventario real (una foto de la lista basta)</li>
       <li>Cómo se arman las direcciones y qué zonas van con driver propio o agencia</li>
-      <li>2 o 3 capturas de ventas reales de tus vendedoras</li>
-      <li>Los nombres de las 5 tiendas</li>
+            <li>Los nombres de las 5 tiendas</li>
     </ul>
     <p class="mut" style="margin-top:10px">Las vendedoras de IA, la conexión a WhatsApp y los agentes de inventario, envíos, cuentas y publicidad se conectan cuando tú lo ordenes.</p>
   </div>
@@ -145,7 +148,8 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const money=n=>'C$ '+Math.round(+n||0).toLocaleString('es-NI');
 const DAY=864e5;
 const ESTADOS={nuevo:'nuevo',confirmado:'confirmado',enruta:'en ruta',entregado:'entregado',rechazado:'rechazado'};
-const S={prod:{},ped:{},gas:{},tiendas:{},chats:{},videos:{},accesos:{}};let openChat=null;
+const S={prod:{},ped:{},gas:{},tiendas:{},chats:{},videos:{},accesos:{},fact:{}};
+const ENVIOS={driver:'Driver propio',cargotrans:'Cargotrans'};let openChat=null;
 let db=null,canWrite=true;
 const tnum=t=>+String(t).slice(1)||0;
 function tids(){const set=new Set(['T1','T2','T3','T4','T5']);Object.keys(S.tiendas).forEach(k=>{if(/^T\d+$/.test(k))set.add(k)});return [...set].sort((a,b)=>tnum(a)-tnum(b))}
@@ -159,9 +163,9 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 
 function dlg(title,fields,onOk){
   $('#dlgT').textContent=title;
-  $('#dlgB').innerHTML=fields.map(f=>`<label for="f_${f.k}">${esc(f.l)}</label>`+(f.opts?`<select id="f_${f.k}">${f.opts.map(o=>`<option value="${esc(o[0])}"${o[0]===f.v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`:`<input id="f_${f.k}" ${f.t?'type="'+f.t+'"':''} value="${esc(f.v??'')}" ${f.req?'required':''}>`)).join('');
+  $('#dlgB').innerHTML=fields.map(f=>`<label for="f_${f.k}">${esc(f.l)}</label>`+(f.ta?`<textarea id="f_${f.k}" rows="4" style="width:100%">${esc(f.v??'')}</textarea>`:f.file?`<input id="f_${f.k}" type="file" accept="image/*">`:f.opts?`<select id="f_${f.k}">${f.opts.map(o=>`<option value="${esc(o[0])}"${o[0]===f.v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`:`<input id="f_${f.k}" ${f.t?'type="'+f.t+'"':''} value="${esc(f.v??'')}" ${f.req?'required':''}>`)).join('');
   const d=$('#dlg'); d.returnValue=''; d.showModal();
-  d.onclose=()=>{ if(d.returnValue==='ok'){const o={};fields.forEach(f=>{const v=$('#f_'+f.k).value;o[f.k]=f.t==='number'?+v:v});onOk(o);} };
+  d.onclose=()=>{ if(d.returnValue==='ok'){const o={};fields.forEach(f=>{const el=$('#f_'+f.k);if(f.file){o[f.k]=el.files&&el.files[0]||null;return}const v=el.value;o[f.k]=f.t==='number'?+v:v});onOk(o);} };
 }
 async function save(col,id,data){ if(!db){alert('Sin conexión a la base de datos.');return} try{await db.doc(col+'/'+id).set(data)}catch(e){alert('No se pudo guardar: '+(e&&e.message||e))} }
 async function del(col,id){ if(!db)return; try{await db.doc(col+'/'+id).delete()}catch(e){alert('No se pudo borrar.')} }
@@ -179,7 +183,7 @@ function render(){
   const low=prods.filter(([id,p])=>{const r=sold7(id)/7;return (+p.stock||0)<=5||(r>0&&(+p.stock||0)/r<4)});
   $('#kpis').innerHTML=[
     ['Pedidos hoy',hoy.length],['Vendido hoy',money(entHoy.reduce((a,[,p])=>a+p.precio*p.cantidad,0))],
-    ['Por confirmar o entregar',pend.length],['Productos con poco stock',low.length]
+    ['Por confirmar o entregar',pend.length],['Rechazados por reagendar',peds.filter(([,p])=>p.estado==='rechazado').length],['Productos con poco stock',low.length]
   ].map(([l,v])=>`<div class="card kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   // semáforo
   $('#semaforo').innerHTML=tids().map(t=>{
@@ -207,11 +211,11 @@ function render(){
   const lp=peds.filter(([,p])=>!fe||p.estado===fe).sort((a,b)=>(b[1].fecha||0)-(a[1].fecha||0));
   $('#lPed').innerHTML=lp.length?lp.map(([id,p])=>{const pr=S.prod[p.productoId];return `<div class="card" data-id="${esc(id)}">
     <div class="row" style="justify-content:space-between"><b>${esc(p.cliente)}</b><span class="tag ${esc(p.estado)}">${esc(ESTADOS[p.estado]||p.estado)}</span></div>
-    <div class="mut">${esc(tname(p.tienda))} · ${new Date(p.fecha||0).toLocaleString('es-NI',{dateStyle:'short',timeStyle:'short'})} · ${esc(p.pago)}</div>
+    <div class="mut">${esc(tname(p.tienda))} · ${new Date(p.fecha||0).toLocaleString('es-NI',{dateStyle:'short',timeStyle:'short'})} · ${esc(p.pago)} · ${esc(ENVIOS[p.envio]||'envío sin definir')}</div>${p.rechazos?`<div class="mut" style="color:#ffab9d">Rechazado ${p.rechazos} ${p.rechazos>1?'veces':'vez'}${p.motivoRechazo?' · '+esc(p.motivoRechazo):''}</div>`:''}${p.agendado?`<div class="mut">Reagendado para: ${esc(p.agendado)}</div>`:''}${S.fact[id]?'<div class="mut">🧾 Factura guardada</div>':''}
     <div style="margin:6px 0">${esc(p.cantidad)} × ${esc(pr?pr.nombre:'(producto borrado)')} = <b>${money(p.precio*p.cantidad)}</b></div>
     <div class="mut">${esc(p.barrio)} · ${esc(p.referencia)}</div>
-    <div class="row" style="margin-top:8px"><select data-estado style="max-width:170px">${Object.entries(ESTADOS).map(([k,v])=>`<option value="${k}"${k===p.estado?' selected':''}>${v}</option>`).join('')}</select><button class="sm sec" data-ficha>Ficha del driver</button><button class="sm sec" data-conf>Mensaje de confirmación</button></div>
-    <pre class="hide" data-out></pre></div>`}).join(''):'<div class="card empty">No hay pedidos con ese filtro.</div>';
+    <div class="row" style="margin-top:8px"><select data-estado style="max-width:170px">${Object.entries(ESTADOS).map(([k,v])=>`<option value="${k}"${k===p.estado?' selected':''}>${v}</option>`).join('')}</select><select data-envio style="max-width:150px">${p.envio?'':'<option value="" selected>¿Por dónde va?</option>'}${Object.entries(ENVIOS).map(([k,v])=>`<option value="${k}"${k===p.envio?' selected':''}>${v}</option>`).join('')}</select>${p.estado==='rechazado'?'<button class="sm" data-reag>Reagendar</button>':''}<button class="sm sec" data-fact>Factura</button><button class="sm sec" data-ficha>Ficha del driver</button><button class="sm sec" data-conf>Mensaje de confirmación</button></div>
+    <pre class="hide" data-out></pre>${S.fact[id]&&S.fact[id].foto?`<img data-fimg class="hide" src="${esc(S.fact[id].foto)}" alt="Factura" style="max-width:100%;margin-top:8px;border-radius:8px">`:''}</div>`}).join(''):'<div class="card empty">No hay pedidos con ese filtro.</div>';
   // cuentas
   const per=+$('#fPer').value, since=per===1?today.getTime():now-per*DAY;
   const ent=peds.filter(([,p])=>p.estado==='entregado'&&(p.fecha||0)>=since).map(x=>x[1]);
@@ -219,6 +223,8 @@ function render(){
   const cost=ent.reduce((a,p)=>a+((S.prod[p.productoId]&&+S.prod[p.productoId].costo)||0)*p.cantidad,0);
   const gas=Object.values(S.gas).filter(g=>(g.fecha||0)>=since).reduce((a,g)=>a+(+g.monto||0),0);
   $('#kCta').innerHTML=[['Ventas',money(ing)],['Costo de producto',money(cost)],['Otros gastos',money(gas)],['Ganancia',money(ing-cost-gas)]].map(([l,v])=>`<div class="card kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const rch=peds.filter(([,p])=>(p.fechaRechazo||0)>=since).length, drv=ent.filter(p=>p.envio==='driver').length, cgt=ent.filter(p=>p.envio==='cargotrans').length;
+  $('#kCta').insertAdjacentHTML('beforeend',[['Rechazos en el periodo',rch],['Entregas por driver',drv],['Entregas por Cargotrans',cgt]].map(([l,v])=>`<div class="card kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join(''));
   const byP={};ent.forEach(p=>byP[p.productoId]=(byP[p.productoId]||0)+(+p.cantidad||0));
   const rk=prods.map(([id,p])=>[p.nombre,byP[id]||0]).sort((a,b)=>b[1]-a[1]);
   $('#topProd').textContent=rk.length&&rk[0][1]>0?`${rk[0][0]} — ${rk[0][1]} unidades`:'Sin ventas en este periodo';
@@ -255,12 +261,19 @@ $('#tInv').addEventListener('click',e=>{if(e.target.dataset.del===undefined)retu
 $('#addProd').onclick=()=>dlg('Nuevo producto',[{k:'nombre',l:'Nombre',req:1},{k:'precio',l:'Precio de venta C$',t:'number',v:0},{k:'costo',l:'Costo C$',t:'number',v:0},{k:'stock',l:'Cantidad en stock',t:'number',v:0}],o=>save('productos',nid('p'),o));
 $('#fEstado').onchange=render; $('#fPer').onchange=render;
 $('#addPed').onclick=()=>{const ps=Object.entries(S.prod);if(!ps.length){alert('Primero agrega un producto.');return}
-  dlg('Pedido de prueba',[{k:'cliente',l:'Cliente',req:1},{k:'telefono',l:'Teléfono'},{k:'tienda',l:'Tienda',opts:tids().map(t=>[t,tname(t)]),v:'T1'},{k:'productoId',l:'Producto',opts:ps.map(([id,p])=>[id,p.nombre]),v:ps[0][0]},{k:'cantidad',l:'Cantidad',t:'number',v:1},{k:'barrio',l:'Barrio'},{k:'referencia',l:'Referencia (casa, color, de dónde a dónde)'},{k:'pago',l:'Pago',opts:[['contra entrega','Contra entrega'],['transferencia','Transferencia anticipada']],v:'contra entrega'}],
+  dlg('Pedido de prueba',[{k:'cliente',l:'Cliente',req:1},{k:'telefono',l:'Teléfono'},{k:'tienda',l:'Tienda',opts:tids().map(t=>[t,tname(t)]),v:'T1'},{k:'productoId',l:'Producto',opts:ps.map(([id,p])=>[id,p.nombre]),v:ps[0][0]},{k:'cantidad',l:'Cantidad',t:'number',v:1},{k:'barrio',l:'Barrio'},{k:'referencia',l:'Referencia (casa, color, de dónde a dónde)'},{k:'pago',l:'Pago',opts:[['contra entrega','Contra entrega'],['transferencia','Depósito o transferencia']],v:'contra entrega'},{k:'envio',l:'Envío por',opts:Object.entries(ENVIOS),v:'driver'}],
   o=>{const pr=S.prod[o.productoId];save('pedidos',nid('o'),Object.assign(o,{precio:+pr.precio||0,estado:'nuevo',fecha:Date.now()}))})};
-$('#lPed').addEventListener('change',e=>{if(e.target.dataset.estado===undefined)return;const id=e.target.closest('.card').dataset.id;const p=Object.assign({},S.ped[id]);const prev=p.estado;p.estado=e.target.value;
+$('#lPed').addEventListener('change',e=>{const card=e.target.closest('.card');if(!card)return;const id=card.dataset.id;
+  if(e.target.dataset.envio!==undefined){const p=Object.assign({},S.ped[id]);p.envio=e.target.value;save('pedidos',id,p);return}
+  if(e.target.dataset.estado===undefined)return;const p=Object.assign({},S.ped[id]);const prev=p.estado;p.estado=e.target.value;
+  if(prev!=='rechazado'&&p.estado==='rechazado'){p.rechazos=(+p.rechazos||0)+1;p.fechaRechazo=Date.now();const m=prompt('¿Por qué lo rechazó? (opcional)','');if(m)p.motivoRechazo=m.slice(0,200)}
+  if(prev==='entregado'&&p.estado!=='entregado'&&S.prod[p.productoId]){const pr=Object.assign({},S.prod[p.productoId]);pr.stock=(+pr.stock||0)+(+p.cantidad||0);save('productos',p.productoId,pr)}
   save('pedidos',id,p); if(prev!=='entregado'&&p.estado==='entregado'&&S.prod[p.productoId]){const pr=Object.assign({},S.prod[p.productoId]);pr.stock=Math.max(0,(+pr.stock||0)-(+p.cantidad||0));save('productos',p.productoId,pr)}});
 $('#lPed').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const p=S.ped[c.dataset.id];const pr=S.prod[p.productoId];const out=c.querySelector('[data-out]');
-  if(e.target.dataset.ficha!==undefined){out.textContent=`ENVÍO · ${tname(p.tienda)}\nCliente: ${p.cliente}\nTeléfono: ${p.telefono||'—'}\nBarrio: ${p.barrio||'—'}\nReferencia: ${p.referencia||'—'}\nProducto: ${p.cantidad} × ${pr?pr.nombre:''}\nCobrar: ${p.pago==='contra entrega'?money(p.precio*p.cantidad):'YA PAGADO (transferencia)'}`;out.classList.remove('hide')}
+  if(e.target.dataset.ficha!==undefined){out.textContent=`ENVÍO · ${tname(p.tienda)} · ${ENVIOS[p.envio]||'por definir'}${p.agendado?'\nEntregar: '+p.agendado:''}\nCliente: ${p.cliente}\nTeléfono: ${p.telefono||'—'}\nBarrio: ${p.barrio||'—'}\nReferencia: ${p.referencia||'—'}\nProducto: ${p.cantidad} × ${pr?pr.nombre:''}\nCobrar: ${p.pago==='contra entrega'?money(p.precio*p.cantidad):'YA PAGADO (transferencia)'}`;out.classList.remove('hide')}
+  if(e.target.dataset.reag!==undefined){dlg('Reagendar entrega de '+p.cliente,[{k:'agendado',l:'Nuevo día y hora (según el driver de la zona)',req:1,v:p.agendado||''},{k:'envio',l:'Envío por',opts:Object.entries(ENVIOS),v:p.envio||'driver'}],o=>save('pedidos',c.dataset.id,Object.assign({},p,o,{estado:'confirmado'})));return}
+  if(e.target.dataset.fact!==undefined){const f=S.fact[c.dataset.id]||{};const img=c.querySelector('[data-fimg]');if(img)img.classList.remove('hide');
+    dlg('Factura de '+p.cliente,[{k:'texto',l:'Factura escrita (número, monto, detalle)',ta:1,v:f.texto||''},{k:'foto',l:f.foto?'Cambiar foto de la factura (opcional)':'Foto de la factura (opcional)',file:1}],async o=>{let foto=f.foto||'';if(o.foto){try{foto=await shrink(o.foto)}catch(err){alert('No se pudo leer la foto.');return}}if(!o.texto.trim()&&!foto)return;save('facturas',c.dataset.id,{texto:o.texto.trim(),foto,fecha:Date.now()})});return}
   if(e.target.dataset.conf!==undefined){out.textContent=`Hola ${p.cliente} 👋 Le confirmamos su pedido de ${p.cantidad} × ${pr?pr.nombre:''} por ${money(p.precio*p.cantidad)}. Mañana se lo llevamos a ${p.barrio||'su dirección'}. ¿Nos confirma que estará para recibirlo? 🙌`;out.classList.remove('hide')}});
 $('#addGas').onclick=()=>dlg('Nuevo gasto',[{k:'concepto',l:'Concepto',req:1},{k:'aQuien',l:'A quién se le paga'},{k:'monto',l:'Monto C$',t:'number',v:0}],o=>save('gastos',nid('g'),Object.assign(o,{fecha:Date.now()})));
 $('#tNames').addEventListener('click',e=>{const t=e.target.dataset.savet;if(!t)return;save('tiendas',t,{nombre:$('#n_'+t).value.trim()})});
@@ -273,6 +286,23 @@ $('#addTienda').onclick=()=>{const n=tids().length+1;const id='T'+(Math.max(0,..
 $('#addAcc').onclick=()=>dlg('Persona con acceso',[{k:'nombre',l:'Nombre',req:1},{k:'rol',l:'Qué hace (ej. inventario en Nicaragua)'}],o=>save('accesos',nid('a'),o));
 $('#lAcc').addEventListener('click',e=>{if(e.target.dataset.delacc===undefined)return;const id=e.target.closest('tr').dataset.id;if(confirm('¿Quitar a '+S.accesos[id].nombre+' de la lista?'))del('accesos',id)});
 
+function shrink(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=ko;r.onload=()=>{const im=new Image();im.onerror=ko;im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);ok(cv.toDataURL('image/jpeg',0.6))};im.src=r.result};r.readAsDataURL(file)})}
+const toNum=x=>x?+x.replace(/[.,](?=\d{3}\b)/g,'').replace(',','.'):0;
+const numAfter=(t,w)=>{const m=t.match(new RegExp(w+'\\s*(?:de\\s*)?(?:c\\$\\s*)?(\\d[\\d.,]*)'));return m?toNum(m[1]):0};
+function runCmd(raw){const t=raw.toLowerCase().trim();const msg=$('#cmdMsg');if(!t)return;
+  if(/^(agrega(r)?\s+)?(un\s+)?(nuevo\s+)?producto/.test(t)){
+    const nombre=(raw.replace(/^(agrega(r)?\s+)?(un\s+)?(nuevo\s+)?producto\s*(nuevo\s*)?/i,'').split(/\s+(costo|cuesta|precio|venta|stock|cantidad)\b/i)[0]||'').replace(/[,.]\s*$/,'').trim();
+    $('#addProd').onclick();$('#f_nombre').value=nombre;$('#f_costo').value=numAfter(t,'(?:costo|cuesta)');$('#f_precio').value=numAfter(t,'(?:precio(?: de venta)?|venta)');$('#f_stock').value=numAfter(t,'(?:stock|cantidad)');msg.textContent='Revisa los datos y toca Guardar.';return}
+  if(/^(registra(r)?\s+)?(un\s+)?gasto/.test(t)){
+    const body=raw.replace(/^(registra(r)?\s+)?(un\s+)?gasto\s*(de\s+)?/i,'');const m=body.match(/(\d[\d.,]*)/);const monto=m?toNum(m[1]):0;
+    const aq=((body.match(/\b(?:a|al|para)\s+(?:la\s+|el\s+)?([^\d]+)$/i)||[])[1]||'').trim();
+    const concepto=body.replace(/(c\$\s*)?\d[\d.,]*\s*(c[oó]rdobas)?/i,'').replace(/\b(?:a|al|para)\s+(?:la\s+|el\s+)?[^\d]+$/i,'').replace(/\s+(de|por)\s*$/i,'').trim();
+    $('#addGas').onclick();$('#f_concepto').value=concepto;$('#f_aQuien').value=aq;$('#f_monto').value=monto;msg.textContent='Revisa los datos y toca Guardar.';return}
+  msg.textContent='Por ahora entiendo dos cosas: «producto …» y «gasto …».'}
+$('#cmdGo').onclick=()=>{runCmd($('#cmd').value);$('#cmd').value=''};
+$('#cmd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#cmdGo').onclick()}});
+(()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const b=$('#mic');const fb=()=>{$('#cmd').focus();$('#cmdMsg').textContent='Toca el micrófono de tu teclado para dictar.'};if(!SR){b.onclick=fb;return}
+  b.onclick=()=>{try{const r=new SR();r.lang='es-NI';r.onresult=ev=>{const t=ev.results[0][0].transcript;$('#cmd').value=t;runCmd(t)};r.onerror=fb;r.onend=()=>b.textContent='🎤';b.textContent='● escuchando';r.start()}catch(err){fb()}}})();
 render();
 (async()=>{try{const dk=await claude.use('desktop');
 if(dk&&dk.app&&dk.app.dock){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#0f1720';x.fillRect(0,0,256,256);x.fillStyle='#2fbf8f';x.beginPath();x.arc(128,128,96,0,7);x.fill();x.fillStyle='#0f1720';x.font='bold 84px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('AN',128,134);dk.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{});}
@@ -282,9 +312,9 @@ const st=dk&&dk.install&&await dk.install.state();const b=$('#inst');if(st==='av
   const timer=setTimeout(()=>{st.textContent='La base de datos tarda en responder. Revisa tu conexión.'},10000);
   db=await claude.use('db');
   if(!db){clearTimeout(timer);st.textContent='Inicia sesión en Claude para ver los datos de la agencia.';return}
-  let pending=7;
+  let pending=8;
   const sub=(col,key)=>db.collection(col).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[key]=o;if(pending>0&&--pending===0){clearTimeout(timer);st.classList.add('hide')}render()},err=>{clearTimeout(timer);st.textContent='No se pudieron leer los datos.'});
-  sub('productos','prod');sub('pedidos','ped');sub('gastos','gas');sub('tiendas','tiendas');sub('chats','chats');sub('videos','videos');sub('accesos','accesos');
+  sub('productos','prod');sub('pedidos','ped');sub('gastos','gas');sub('tiendas','tiendas');sub('chats','chats');sub('videos','videos');sub('accesos','accesos');sub('facturas','fact');
 })();
 </script>
 </body>
