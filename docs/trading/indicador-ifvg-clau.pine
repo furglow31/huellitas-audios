@@ -7,7 +7,7 @@
 // Herramienta de análisis. NO es consejo financiero.
 // ============================================================================
 indicator("IFVG Fede — Señales Clau v2", shorttitle="IFVG Señales", overlay=true,
-     max_lines_count=500, max_labels_count=500)
+     max_lines_count=500, max_labels_count=500, max_boxes_count=500)
 
 // ---------------- Inputs ----------------
 bool   soloNY   = input.bool(false, "Solo ventana de Fede (9:30–11:00 NY)? Apagado = señales 24 horas")
@@ -22,6 +22,7 @@ bool   useBias  = input.bool(false, "Filtro de bias diario (PDCC)")
 int    slBuf    = input.int(2,    "Ticks extra en el stop", minval=0)
 float  minRR    = input.float(1.0, "RR mínimo para entrar", step=0.25)
 float  fbRR     = input.float(2.0, "RR si no hay piscina contraria", step=0.25)
+int    extBars  = input.int(20, "Largo de las líneas (velas)", minval=3)
 int    maxDay   = input.int(10,    "Máx. trades por día", minval=1)
 bool   useBE    = input.bool(true, "Stop a break-even al llegar a 1:1")
 
@@ -178,12 +179,6 @@ if pos == -1
         bool win = low <= tTP and not (high >= tSL)
         label.new(bar_index, win ? low : high, win ? "TP ✓" : (beDone and tSL == tEn ? "BE" : "SL ✗"), style=win ? label.style_label_up : label.style_label_down, color=win ? color.green : color.gray, textcolor=color.white, size=size.small)
         pos := 0
-if pos != 0
-    line.set_x2(lSL, bar_index)
-    line.set_y1(lSL, tSL)
-    line.set_y2(lSL, tSL)
-    line.set_x2(lTP, bar_index)
-    line.set_x2(lEn, bar_index)
 
 if pos == 0 and inWin and tradesToday < maxDay
     if ifvgL and biasL
@@ -216,9 +211,17 @@ if pos == 0 and inWin and tradesToday < maxDay
         armS := false
 
 if sigL or sigS
-    lEn := line.new(bar_index, tEn, bar_index + 1, tEn, color=color.orange, width=1, style=line.style_dashed)
-    lSL := line.new(bar_index, tSL, bar_index + 1, tSL, color=color.red, width=2)
-    lTP := line.new(bar_index, tTP, bar_index + 1, tTP, color=color.lime, width=2)
+    int x2 = bar_index + extBars
+    color cTP = color.new(color.green, 75)
+    color cSL = color.new(color.red, 75)
+    box.new(bar_index, math.max(tEn, tTP), x2, math.min(tEn, tTP), border_color=color.green, border_width=1, bgcolor=cTP)
+    box.new(bar_index, math.max(tEn, tSL), x2, math.min(tEn, tSL), border_color=color.red, border_width=1, bgcolor=cSL)
+    lEn := line.new(bar_index, tEn, x2, tEn, color=color.orange, width=2)
+    lSL := line.new(bar_index, tSL, x2, tSL, color=color.red, width=2)
+    lTP := line.new(bar_index, tTP, x2, tTP, color=color.green, width=2)
+    label.new(x2, tEn, "Entrada " + str.tostring(tEn, format.mintick), style=label.style_label_left, color=color.orange, textcolor=color.black, size=size.small)
+    label.new(x2, tSL, "SL " + str.tostring(tSL, format.mintick), style=label.style_label_left, color=color.red, textcolor=color.white, size=size.small)
+    label.new(x2, tTP, "TP " + str.tostring(tTP, format.mintick), style=label.style_label_left, color=color.green, textcolor=color.white, size=size.small)
     string txt = (sigL ? "COMPRA" : "VENTA") + "\nEntrada " + str.tostring(tEn, format.mintick) + "\nSL " + str.tostring(tSL, format.mintick) + "\nTP " + str.tostring(tTP, format.mintick) + "\nRR " + str.tostring(math.abs(tTP - tEn) / math.abs(tEn - tSL), "#.##")
     label.new(bar_index, sigL ? low : high, txt, style=sigL ? label.style_label_up : label.style_label_down, color=sigL ? color.new(color.teal, 0) : color.new(color.maroon, 0), textcolor=color.white, size=size.small)
 
