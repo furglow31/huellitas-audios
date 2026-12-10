@@ -118,6 +118,8 @@
 6. **Temporalidades:** análisis en todas; para el backtest, todas las de la corrida
    de Fede (1, 2, 3, 5, 10 y 15 min).
 7. **Tamaño: 1 contrato** — 1 en micro (MNQ) y 1 en mini (NQ), según la cuenta.
+8. **Tendencia: la mira en TODAS las temporalidades** (alineación de tendencia 
+   multi-temporalidad como parte del contexto/bias). [DICHO POR NORLAN 2026-12-10 01:32]
 
 ## 10. ❓ Preguntas que SOLO Norlan puede responder (para cerrar la especificación)
 
