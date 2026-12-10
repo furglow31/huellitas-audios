@@ -1,0 +1,455 @@
+//@version=6
+// ============================================================================
+// Estrategia IFVG — Modelo de Fede Esses (v1, NÚCLEO MECÁNICO)
+// ----------------------------------------------------------------------------
+// Implementa el modelo base documentado en reglas-estrategia.md (§3 y §4):
+//   Bias diario PDCC → barrido de liquidez (mecha) → exactamente UN FVG en el
+//   desplazamiento hacia el barrido → invalidación de ese FVG (IFVG) → entrada
+//   a mercado al cierre de la vela del IFVG → SL tras el swing → TP en la
+//   liquidez contraria más cercana. Ventana de entradas: 09:30–11:00 NY.
+//
+// Pensada para correr en gráfico de 1M / 2M / 3M del NQ (futuros Nasdaq).
+// process_orders_on_close=true: la entrada se llena al cierre de la vela que
+// crea el IFVG (aproximación: en el backtest, entradas y salidas se procesan
+// al cierre de la vela).
+//
+// QUEDA FUERA DE LA v1 (ver LEEME-estrategia.md):
+//   - SMT (NQ vs ES) y CISD: inputs presentes en el grupo "A+", SIN EFECTO.
+//     TODO v2: implementar como filtros opcionales del setup A+.
+//   - Filtro de noticias (CPI/PPI/FOMC): Pine no trae calendario económico.
+//     TODO: excluir fechas manualmente si se quiere replicar el filtro.
+//   - Entrada alternativa por retesteo / segundo IFVG (§3.15 del documento).
+//   - Parciales (no son regla del modelo) y excepción discrecional del lunch.
+//   - La estrategia NO sube de temporalidad sola si hay 2 FVG: si en 1M no
+//     hay setups, probar el backtest en 2M o 3M (como hace Fede a mano).
+// Esto NO es consejo financiero; es una herramienta de backtest.
+// ============================================================================
+
+strategy("IFVG — Fede Esses (NQ) v1", shorttitle="IFVG FE v1", overlay=true,
+     initial_capital=25000, currency=currency.USD,
+     commission_type=strategy.commission.cash_per_contract,
+     commission_value=input.float(2.5, "Comisión por contrato (USD, por lado)"),
+     slippage=input.int(2, "Slippage (ticks)"),
+     margin_long=100, margin_short=100, pyramiding=0,
+     process_orders_on_close=true,
+     max_labels_count=500, max_boxes_count=100)
+
+// ----------------------------------------------------------------------------
+// 1) INPUTS
+// ----------------------------------------------------------------------------
+int    contractsIn = input.int(1, "Contratos por trade", minval=1, group="General")
+string tzIn        = input.timezone("America/New_York", "Zona horaria", group="General")
+
+bool   use4hIn     = input.bool(false, "Filtro de estructura 4H (confluencia opcional)", group="Bias diario")
+int    h4LenIn     = input.int(5, "Longitud de swing 4H", minval=1, group="Bias diario")
+
+string winSesIn    = input.session("0930-1100", "Ventana de entradas", group="Horario y sesiones")
+string asiaSesIn   = input.session("1800-0000", "Sesión Asia", group="Horario y sesiones")
+string lonSesIn    = input.session("0200-0500", "Sesión Londres", group="Horario y sesiones")
+
+int    dispIn      = input.int(15, "Velas de desplazamiento a revisar (camino al barrido)", minval=3, group="Setup IFVG")
+int    waitIn      = input.int(3, "Velas máx. de espera del IFVG tras el barrido", minval=1, group="Setup IFVG")
+int    swingExecIn = input.int(5, "Longitud de swing (TF de ejecución)", minval=1, group="Setup IFVG")
+int    swingHtfIn  = input.int(5, "Longitud de swing 15M", minval=1, group="Setup IFVG")
+int    eqTolIn     = input.int(10, "Tolerancia EQH/EQL (ticks)", minval=0, group="Setup IFVG")
+
+string slModeIn    = input.string("Swing", "Stop loss detrás de", options=["Swing", "Vela IFVG"], group="Salidas y gestión")
+int    slBufIn     = input.int(2, "Buffer del SL (ticks)", minval=0, group="Salidas y gestión")
+float  rrFbIn      = input.float(1.5, "RR de respaldo si no hay piscina de TP", minval=0.1, step=0.1, group="Salidas y gestión")
+bool   useBeIn     = input.bool(true, "Mover SL a break-even al llegar a 1:1", group="Salidas y gestión")
+int    maxTradesIn = input.int(2, "Trades máx. por día", minval=1, group="Salidas y gestión")
+bool   closeEodIn  = input.bool(false, "Cerrar posición a las 16:00 NY", group="Salidas y gestión")
+
+// TODO v2: estos dos filtros del setup A+ todavía NO afectan las entradas.
+bool   useSmtIn    = input.bool(false, "Filtro SMT NQ/ES (A+) — SIN EFECTO en v1", group="A+ (pendiente)")
+bool   useCisdIn   = input.bool(false, "Filtro CISD (A+) — SIN EFECTO en v1", group="A+ (pendiente)")
+
+bool   showLvlIn   = input.bool(true, "Mostrar niveles (PDH/PDL, sesiones, swings 15M)", group="Dibujo")
+bool   showBgIn    = input.bool(true, "Fondo según bias del día", group="Dibujo")
+bool   showLblIn   = input.bool(true, "Etiquetas (bias, barrido, IFVG)", group="Dibujo")
+
+// ----------------------------------------------------------------------------
+// 2) FUNCIÓN: buscar el FVG del desplazamiento hacia el barrido
+//    Recorre las últimas dispIn velas y cuenta los FVG formados EN CONTRA del
+//    trade buscado (en un setup long: los FVG bajistas que dejó la caída hacia
+//    el barrido de mínimos). Un FVG ya invalidado ANTES del barrido (hubo un
+//    cierre de cuerpo a través de él) no cuenta: ya no es "el" FVG del setup.
+//    Devuelve [cantidad, techo de la zona, piso de la zona].
+// ----------------------------------------------------------------------------
+f_findFVG(bool isLongSetup) =>
+    int   cnt  = 0
+    float zTop = na
+    float zBot = na
+    for i = 0 to dispIn - 1
+        bool isBearGap = high[i] < low[i + 2]   // FVG bajista que se completa en la vela [i]
+        bool isBullGap = low[i] > high[i + 2]   // FVG alcista que se completa en la vela [i]
+        if isLongSetup and isBearGap
+            float gTop = low[i + 2]
+            bool dead = false
+            if i > 0
+                for j = 0 to i - 1
+                    if close[j] > gTop
+                        dead := true
+            if not dead
+                cnt  += 1
+                zTop := gTop
+                zBot := high[i]
+        if not isLongSetup and isBullGap
+            float gBot = high[i + 2]
+            bool dead = false
+            if i > 0
+                for j = 0 to i - 1
+                    if close[j] < gBot
+                        dead := true
+            if not dead
+                cnt  += 1
+                zTop := low[i]
+                zBot := gBot
+    [cnt, zTop, zBot]
+
+// ----------------------------------------------------------------------------
+// 3) TIEMPO Y SESIONES (hora de Nueva York)
+// ----------------------------------------------------------------------------
+bool inWindow = not na(time(timeframe.period, winSesIn, tzIn))
+bool inAsia   = not na(time(timeframe.period, asiaSesIn, tzIn))
+bool inLondon = not na(time(timeframe.period, lonSesIn, tzIn))
+int  minsNY   = hour(time, tzIn) * 60 + minute(time, tzIn)
+
+// Cambio de día (NY) para reiniciar el contador de trades
+int dayNY = dayofmonth(time, tzIn)
+var int lastDayNY = -1
+bool newDayNY = dayNY != lastDayNY
+if newDayNY
+    lastDayNY := dayNY
+
+// Extremos de sesión Asia y Londres: se acumulan durante la sesión y quedan
+// fijos como piscinas de liquidez al terminar (última sesión completada).
+var float asiaRunH = na
+var float asiaRunL = na
+var float asiaH = na
+var float asiaL = na
+if inAsia
+    asiaRunH := na(asiaRunH) ? high : math.max(asiaRunH, high)
+    asiaRunL := na(asiaRunL) ? low  : math.min(asiaRunL, low)
+if not inAsia and inAsia[1] and not na(asiaRunH)
+    asiaH := asiaRunH
+    asiaL := asiaRunL
+    asiaRunH := na
+    asiaRunL := na
+
+var float lonRunH = na
+var float lonRunL = na
+var float lonH = na
+var float lonL = na
+if inLondon
+    lonRunH := na(lonRunH) ? high : math.max(lonRunH, high)
+    lonRunL := na(lonRunL) ? low  : math.min(lonRunL, low)
+if not inLondon and inLondon[1] and not na(lonRunH)
+    lonH := lonRunH
+    lonL := lonRunL
+    lonRunH := na
+    lonRunL := na
+
+// ----------------------------------------------------------------------------
+// 4) DATOS DIARIOS (PDCC, PDH/PDL) — con lookahead_on y offsets [1]/[2] se
+//    leen solo días YA CERRADOS (sin repintado ni datos del futuro).
+// ----------------------------------------------------------------------------
+[pdC, pdH, pdL, p2H, p2L] = request.security(syminfo.tickerid, "D",
+     [close[1], high[1], low[1], high[2], low[2]], lookahead=barmerge.lookahead_on)
+
+// ----------------------------------------------------------------------------
+// 5) SWINGS 15M (piscinas y objetivos) + EQH/EQL
+// ----------------------------------------------------------------------------
+[ph15, pl15] = request.security(syminfo.tickerid, "15",
+     [ta.pivothigh(high, swingHtfIn, swingHtfIn), ta.pivotlow(low, swingHtfIn, swingHtfIn)])
+float lastSH15 = ta.valuewhen(not na(ph15), ph15, 0)
+float lastSL15 = ta.valuewhen(not na(pl15), pl15, 0)
+
+// EQH/EQL: dos swings 15M consecutivos casi al mismo precio (tolerancia en ticks)
+float eqTol = eqTolIn * syminfo.mintick
+var float prevSH15 = na
+var float prevSL15 = na
+var float eqhLvl = na
+var float eqlLvl = na
+bool freshSH15 = not na(ph15) and na(ph15[1])
+bool freshSL15 = not na(pl15) and na(pl15[1])
+if freshSH15
+    if not na(prevSH15) and math.abs(ph15 - prevSH15) <= eqTol
+        eqhLvl := math.max(ph15, prevSH15)
+    prevSH15 := ph15
+if freshSL15
+    if not na(prevSL15) and math.abs(pl15 - prevSL15) <= eqTol
+        eqlLvl := math.min(pl15, prevSL15)
+    prevSL15 := pl15
+
+// ----------------------------------------------------------------------------
+// 6) ESTRUCTURA 4H (filtro opcional del bias, desactivado por defecto)
+//    Tendencia 4H = 1 si el último cierre 4H superó el último swing high 4H;
+//    -1 si cerró bajo el último swing low 4H; 0 en otro caso.
+// ----------------------------------------------------------------------------
+[h4ph, h4pl, h4cl] = request.security(syminfo.tickerid, "240",
+     [ta.pivothigh(high, h4LenIn, h4LenIn), ta.pivotlow(low, h4LenIn, h4LenIn), close])
+float lastSH4 = ta.valuewhen(not na(h4ph), h4ph, 0)
+float lastSL4 = ta.valuewhen(not na(h4pl), h4pl, 0)
+var int h4Trend = 0
+if not na(h4cl) and not na(lastSH4) and h4cl > lastSH4
+    h4Trend := 1
+if not na(h4cl) and not na(lastSL4) and h4cl < lastSL4
+    h4Trend := -1
+
+// ----------------------------------------------------------------------------
+// 7) BIAS DIARIO (PDCC mecánico, simétrico)
+//    Compra:  la vela diaria de ayer cerró SOBRE el máximo del día anterior.
+//    Venta:   la vela diaria de ayer cerró BAJO el mínimo del día anterior.
+//    Si no cumple ninguno: sin bias, no se opera.
+// ----------------------------------------------------------------------------
+bool biasLong  = not na(pdC) and not na(p2H) and pdC > p2H
+bool biasShort = not na(pdC) and not na(p2L) and pdC < p2L
+if use4hIn
+    biasLong  := biasLong and h4Trend == 1
+    biasShort := biasShort and h4Trend == -1
+
+// ----------------------------------------------------------------------------
+// 8) SWINGS DE LA TF DE EJECUCIÓN (para el stop loss)
+// ----------------------------------------------------------------------------
+float phE = ta.pivothigh(high, swingExecIn, swingExecIn)
+float plE = ta.pivotlow(low, swingExecIn, swingExecIn)
+float lastSHE = ta.valuewhen(not na(phE), phE, 0)
+float lastSLE = ta.valuewhen(not na(plE), plE, 0)
+
+// ----------------------------------------------------------------------------
+// 9) ESTADO DE LA ESTRATEGIA
+// ----------------------------------------------------------------------------
+var int   tradesToday = 0
+var bool  armed = false        // hay un setup esperando el IFVG
+var int   armDir = 0           // 1 = long, -1 = short
+var float armTop = na          // techo de la zona del FVG único
+var float armBot = na          // piso de la zona del FVG único
+var float armPool = na         // nivel de liquidez que se barrió
+var int   armBar = na          // vela del barrido
+var float armExtreme = na      // extremo del barrido (mín. en long, máx. en short)
+var box   fvgBox = na
+
+var bool  tradeActive = false
+var int   entryBar = -1
+var float tEntry = na
+var float tSL = na
+var float tTP = na
+var float tRisk = na
+var bool  beDone = false
+
+// Reinicio diario: contador de trades y setups sin gatillo
+if newDayNY
+    tradesToday := 0
+    if armed
+        armed := false
+        if not na(fvgBox)
+            box.delete(fvgBox)
+            fvgBox := na
+
+// ----------------------------------------------------------------------------
+// 10) DETECCIÓN DEL BARRIDO Y ARMADO DEL SETUP (solo en dirección del bias)
+//     Barrido = la mecha perfora la piscina y el cierre vuelve dentro
+//     (manipulación sin desplazamiento de cierre sostenido).
+// ----------------------------------------------------------------------------
+bool flat = strategy.position_size == 0
+if flat and not tradeActive and not armed and tradesToday < maxTradesIn
+    if biasLong
+        float sweptL = na
+        if not na(lastSL15) and low < lastSL15 and close > lastSL15
+            sweptL := lastSL15
+        if not na(pdL) and low < pdL and close > pdL
+            sweptL := na(sweptL) ? pdL : math.min(sweptL, pdL)
+        if not na(asiaL) and low < asiaL and close > asiaL
+            sweptL := na(sweptL) ? asiaL : math.min(sweptL, asiaL)
+        if not na(lonL) and low < lonL and close > lonL
+            sweptL := na(sweptL) ? lonL : math.min(sweptL, lonL)
+        if not na(eqlLvl) and low < eqlLvl and close > eqlLvl
+            sweptL := na(sweptL) ? eqlLvl : math.min(sweptL, eqlLvl)
+        if not na(sweptL)
+            [cntL, topL, botL] = f_findFVG(true)
+            if cntL == 1
+                armed      := true
+                armDir     := 1
+                armTop     := topL
+                armBot     := botL
+                armPool    := sweptL
+                armBar     := bar_index
+                armExtreme := low
+                if showLblIn
+                    label.new(bar_index, low, "Barrido", style=label.style_label_up,
+                         color=color.new(color.orange, 0), textcolor=color.white, size=size.tiny)
+                fvgBox := box.new(bar_index, topL, bar_index + waitIn + 1, botL, xloc=xloc.bar_index,
+                     bgcolor=color.new(color.red, 85), border_color=color.new(color.red, 40))
+    if biasShort
+        float sweptS = na
+        if not na(lastSH15) and high > lastSH15 and close < lastSH15
+            sweptS := lastSH15
+        if not na(pdH) and high > pdH and close < pdH
+            sweptS := na(sweptS) ? pdH : math.max(sweptS, pdH)
+        if not na(asiaH) and high > asiaH and close < asiaH
+            sweptS := na(sweptS) ? asiaH : math.max(sweptS, asiaH)
+        if not na(lonH) and high > lonH and close < lonH
+            sweptS := na(sweptS) ? lonH : math.max(sweptS, lonH)
+        if not na(eqhLvl) and high > eqhLvl and close < eqhLvl
+            sweptS := na(sweptS) ? eqhLvl : math.max(sweptS, eqhLvl)
+        if not na(sweptS)
+            [cntS, topS, botS] = f_findFVG(false)
+            if cntS == 1
+                armed      := true
+                armDir     := -1
+                armTop     := topS
+                armBot     := botS
+                armPool    := sweptS
+                armBar     := bar_index
+                armExtreme := high
+                if showLblIn
+                    label.new(bar_index, high, "Barrido", style=label.style_label_down,
+                         color=color.new(color.orange, 0), textcolor=color.white, size=size.tiny)
+                fvgBox := box.new(bar_index, topS, bar_index + waitIn + 1, botS, xloc=xloc.bar_index,
+                     bgcolor=color.new(color.green, 85), border_color=color.new(color.green, 40))
+
+// ----------------------------------------------------------------------------
+// 11) GATILLO IFVG: una vela cierra con el cuerpo del otro lado del FVG único
+//     (misma TF del gráfico) → entrada a mercado al cierre de esa vela.
+//     Se cancela si el precio acepta del otro lado de la piscina barrida,
+//     si se pierde el bias o si vence la espera (waitIn velas).
+// ----------------------------------------------------------------------------
+if armed
+    armExtreme := armDir == 1 ? math.min(armExtreme, low) : math.max(armExtreme, high)
+    if not na(fvgBox)
+        box.set_right(fvgBox, bar_index + 1)
+    int  barsSince  = bar_index - armBar
+    bool dirBiasOk  = armDir == 1 ? biasLong : biasShort
+    bool cancelled  = (armDir == 1 and close < armPool) or (armDir == -1 and close > armPool)
+    bool expired    = barsSince > waitIn
+    bool canEnter   = dirBiasOk and not cancelled and not expired and inWindow and
+         flat and not tradeActive and tradesToday < maxTradesIn
+    bool triggered  = canEnter and ((armDir == 1 and close > armTop and close > armPool) or
+         (armDir == -1 and close < armBot and close < armPool))
+    if triggered
+        float bufTicks = slBufIn * syminfo.mintick
+        if armDir == 1
+            float entryPx  = close
+            float candSwing  = na(lastSLE) ? armExtreme : math.min(lastSLE, armExtreme)
+            float candCandle = low
+            float slBase = slModeIn == "Swing" ? candSwing : candCandle
+            if na(slBase) or slBase >= entryPx
+                slBase := candCandle
+            float slPx  = slBase - bufTicks
+            float risk  = entryPx - slPx
+            float tpPx  = na
+            if not na(lastSH15) and lastSH15 > entryPx
+                tpPx := lastSH15
+            if not na(eqhLvl) and eqhLvl > entryPx
+                tpPx := na(tpPx) ? eqhLvl : math.min(tpPx, eqhLvl)
+            if not na(pdH) and pdH > entryPx
+                tpPx := na(tpPx) ? pdH : math.min(tpPx, pdH)
+            if not na(asiaH) and asiaH > entryPx
+                tpPx := na(tpPx) ? asiaH : math.min(tpPx, asiaH)
+            if not na(lonH) and lonH > entryPx
+                tpPx := na(tpPx) ? lonH : math.min(tpPx, lonH)
+            if na(tpPx)
+                tpPx := entryPx + risk * rrFbIn
+            if risk > 0
+                strategy.entry("Long", strategy.long, qty=contractsIn)
+                tEntry := entryPx
+                tSL    := slPx
+                tTP    := tpPx
+                tRisk  := risk
+                beDone := false
+                tradeActive := true
+                entryBar    := bar_index
+                tradesToday += 1
+                if showLblIn
+                    label.new(bar_index, high, "IFVG L", style=label.style_label_down,
+                         color=color.new(color.green, 0), textcolor=color.white, size=size.tiny)
+        else
+            float entryPxS  = close
+            float candSwingS  = na(lastSHE) ? armExtreme : math.max(lastSHE, armExtreme)
+            float candCandleS = high
+            float slBaseS = slModeIn == "Swing" ? candSwingS : candCandleS
+            if na(slBaseS) or slBaseS <= entryPxS
+                slBaseS := candCandleS
+            float slPxS = slBaseS + bufTicks
+            float riskS = slPxS - entryPxS
+            float tpPxS = na
+            if not na(lastSL15) and lastSL15 < entryPxS
+                tpPxS := lastSL15
+            if not na(eqlLvl) and eqlLvl < entryPxS
+                tpPxS := na(tpPxS) ? eqlLvl : math.max(tpPxS, eqlLvl)
+            if not na(pdL) and pdL < entryPxS
+                tpPxS := na(tpPxS) ? pdL : math.max(tpPxS, pdL)
+            if not na(asiaL) and asiaL < entryPxS
+                tpPxS := na(tpPxS) ? asiaL : math.max(tpPxS, asiaL)
+            if not na(lonL) and lonL < entryPxS
+                tpPxS := na(tpPxS) ? lonL : math.max(tpPxS, lonL)
+            if na(tpPxS)
+                tpPxS := entryPxS - riskS * rrFbIn
+            if riskS > 0
+                strategy.entry("Short", strategy.short, qty=contractsIn)
+                tEntry := entryPxS
+                tSL    := slPxS
+                tTP    := tpPxS
+                tRisk  := riskS
+                beDone := false
+                tradeActive := true
+                entryBar    := bar_index
+                tradesToday += 1
+                if showLblIn
+                    label.new(bar_index, low, "IFVG S", style=label.style_label_up,
+                         color=color.new(color.red, 0), textcolor=color.white, size=size.tiny)
+        armed := false
+        if not na(fvgBox)
+            box.delete(fvgBox)
+            fvgBox := na
+    else if cancelled or expired or not dirBiasOk
+        armed := false
+        if not na(fvgBox)
+            box.delete(fvgBox)
+            fvgBox := na
+
+// ----------------------------------------------------------------------------
+// 12) GESTIÓN DE LA POSICIÓN: SL/TP fijos + break-even al 1:1
+// ----------------------------------------------------------------------------
+if tradeActive and strategy.position_size == 0 and bar_index > entryBar
+    tradeActive := false
+    beDone := false
+
+if strategy.position_size > 0
+    if useBeIn and not beDone and not na(tRisk) and high >= tEntry + tRisk
+        beDone := true
+    float stopNowL = beDone ? tEntry : tSL
+    strategy.exit("Salida Long", from_entry="Long", stop=stopNowL, limit=tTP)
+
+if strategy.position_size < 0
+    if useBeIn and not beDone and not na(tRisk) and low <= tEntry - tRisk
+        beDone := true
+    float stopNowS = beDone ? tEntry : tSL
+    strategy.exit("Salida Short", from_entry="Short", stop=stopNowS, limit=tTP)
+
+// Cierre opcional al final de la sesión de NY (16:00)
+if closeEodIn and strategy.position_size != 0 and minsNY >= 16 * 60
+    strategy.close_all(comment="Cierre 16:00 NY")
+
+// ----------------------------------------------------------------------------
+// 13) DIBUJO: fondo por bias, niveles y etiqueta del bias al abrir la ventana
+// ----------------------------------------------------------------------------
+bgcolor(showBgIn ? (biasLong ? color.new(color.green, 94) : biasShort ? color.new(color.red, 94) : na) : na,
+     title="Bias del día")
+
+var bool wasInWindow = false
+if showLblIn and inWindow and not wasInWindow
+    string bTxt = biasLong ? "Bias LONG" : biasShort ? "Bias SHORT" : "Sin bias"
+    label.new(bar_index, high, bTxt, style=label.style_label_down,
+         color=color.new(color.gray, 30), textcolor=color.white, size=size.tiny)
+wasInWindow := inWindow
+
+plot(showLvlIn ? pdH : na, "PDH", color=color.new(color.gray, 0), style=plot.style_linebr)
+plot(showLvlIn ? pdL : na, "PDL", color=color.new(color.gray, 0), style=plot.style_linebr)
+plot(showLvlIn ? asiaH : na, "Asia H", color=color.new(color.blue, 20), style=plot.style_linebr)
+plot(showLvlIn ? asiaL : na, "Asia L", color=color.new(color.blue, 20), style=plot.style_linebr)
+plot(showLvlIn ? lonH : na, "Londres H", color=color.new(color.purple, 20), style=plot.style_linebr)
+plot(showLvlIn ? lonL : na, "Londres L", color=color.new(color.purple, 20), style=plot.style_linebr)
+plot(showLvlIn ? lastSH15 : na, "Swing 15M H", color=color.new(color.teal, 30), style=plot.style_linebr)
+plot(showLvlIn ? lastSL15 : na, "Swing 15M L", color=color.new(color.teal, 30), style=plot.style_linebr)
