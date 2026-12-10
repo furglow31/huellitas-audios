@@ -17,3 +17,9 @@
 - **Pídele al panel** (Inicio): escribir o dictar «producto … costo … precio … stock …» o «gasto … monto … a …»; abre el formulario lleno para que Norlan confirme. El chat de voz con Poly como voz queda para la activación.
 - Si un pedido entregado se regresa a otro estado, el stock se devuelve.
 - «Lo que falta para activar»: decidir si se usa la línea Pgoods (+505 5808 6987) o un número nuevo.
+
+## Cambios del 2026-12-10 (mañana, de Clau)
+- **Mapa** (pestaña nueva): mapa real de Nicaragua por departamentos (geoBoundaries, CC BY 4.0), pin con el conteo por departamento: amarillo = vendido, verde = todo entregado. Semana lunes–domingo (se reinicia sola cada lunes; los datos quedan). Debajo: fecha y «Ganado esta semana (lun–dom)». Botón **Descargar foto del mapa** (PNG 1080×1350) y **Pantalla grande** para TV (mapa + total + últimas ventas en vivo).
+- **Campanita**: «clin clin» y aviso cada vez que entra un pedido nuevo (se puede silenciar).
+- **Descuentos**: columna «Descuento %» en Inventario, que solo pone el director; el pedido nuevo toma el precio con ese descuento. Sin descuento = precio completo.
+- Cada pedido tiene **Departamento** (para el mapa y la ficha del driver).
