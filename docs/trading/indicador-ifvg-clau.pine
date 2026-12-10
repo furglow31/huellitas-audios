@@ -10,6 +10,7 @@ indicator("IFVG Fede — Señales Clau v2", shorttitle="IFVG Señales", overlay=
      max_lines_count=500, max_labels_count=500)
 
 // ---------------- Inputs ----------------
+bool   soloNY   = input.bool(false, "Solo ventana de Fede (9:30–11:00 NY)? Apagado = señales 24 horas")
 string TZ       = input.string("America/New_York", "Zona horaria")
 int    winStart = input.int(930,  "Inicio ventana de entradas (HHMM NY)")
 int    winEnd   = input.int(1100, "Fin ventana de entradas (HHMM NY)")
@@ -21,13 +22,13 @@ bool   useBias  = input.bool(false, "Filtro de bias diario (PDCC)")
 int    slBuf    = input.int(2,    "Ticks extra en el stop", minval=0)
 float  minRR    = input.float(1.0, "RR mínimo para entrar", step=0.25)
 float  fbRR     = input.float(2.0, "RR si no hay piscina contraria", step=0.25)
-int    maxDay   = input.int(2,    "Máx. trades por día", minval=1)
+int    maxDay   = input.int(10,    "Máx. trades por día", minval=1)
 bool   useBE    = input.bool(true, "Stop a break-even al llegar a 1:1")
 
 // ---------------- Tiempo NY ----------------
 int hhmm  = hour(time, TZ) * 100 + minute(time, TZ)
-bool inWin  = hhmm >= winStart and hhmm < winEnd
-bool swpOk  = hhmm >= swpStart and hhmm < winEnd
+bool inWin  = not soloNY or (hhmm >= winStart and hhmm < winEnd)
+bool swpOk  = not soloNY or (hhmm >= swpStart and hhmm < winEnd)
 bool inAsia = hhmm >= 1800
 bool inLon  = hhmm >= 200 and hhmm < 500
 int  dayKey = year(time, TZ) * 10000 + month(time, TZ) * 100 + dayofmonth(time, TZ)
@@ -227,6 +228,6 @@ if not bDead and close > bTop
 if not uDead and close < uBot
     uDead := true
 
-bgcolor(inWin ? color.new(color.blue, 94) : na, title="Ventana 9:30–11:00 NY")
+bgcolor(soloNY and inWin ? color.new(color.blue, 85) : na, title="Ventana 9:30–11:00 NY")
 alertcondition(sigL, "IFVG COMPRA", "IFVG: señal de COMPRA en {{ticker}} {{interval}}")
 alertcondition(sigS, "IFVG VENTA", "IFVG: señal de VENTA en {{ticker}} {{interval}}")
