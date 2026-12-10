@@ -65,9 +65,9 @@ bool   closeEodIn  = input.bool(false, "Cerrar posición a las 16:00 NY", group=
 bool   useSmtIn    = input.bool(false, "Filtro SMT NQ/ES (A+) — SIN EFECTO en v1", group="A+ (pendiente)")
 bool   useCisdIn   = input.bool(false, "Filtro CISD (A+) — SIN EFECTO en v1", group="A+ (pendiente)")
 
-bool   showLvlIn   = input.bool(true, "Mostrar niveles (PDH/PDL, sesiones, swings 15M)", group="Dibujo")
-bool   showBgIn    = input.bool(true, "Fondo según bias del día", group="Dibujo")
-bool   showLblIn   = input.bool(true, "Etiquetas (bias, barrido, IFVG)", group="Dibujo")
+bool   showLvlIn   = input.bool(false, "Mostrar niveles (PDH/PDL, sesiones, swings 15M)", group="Dibujo")
+bool   showBgIn    = input.bool(false, "Fondo según bias del día", group="Dibujo")
+bool   showLblIn   = input.bool(false, "Etiquetas (bias, barrido, IFVG)", group="Dibujo")
 
 // ----------------------------------------------------------------------------
 // 2) FUNCIÓN: buscar el FVG del desplazamiento hacia el barrido
