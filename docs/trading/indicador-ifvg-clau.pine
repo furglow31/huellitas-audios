@@ -215,7 +215,7 @@ if pos == 0 and inWin and tradesToday < maxDay
         armS := false
 
 if sigL or sigS
-    lEn := line.new(bar_index, tEn, bar_index + 1, tEn, color=color.new(color.white, 20), width=1)
+    lEn := line.new(bar_index, tEn, bar_index + 1, tEn, color=color.orange, width=1, style=line.style_dashed)
     lSL := line.new(bar_index, tSL, bar_index + 1, tSL, color=color.red, width=2)
     lTP := line.new(bar_index, tTP, bar_index + 1, tTP, color=color.lime, width=2)
     string txt = (sigL ? "COMPRA" : "VENTA") + "\nEntrada " + str.tostring(tEn, format.mintick) + "\nSL " + str.tostring(tSL, format.mintick) + "\nTP " + str.tostring(tTP, format.mintick) + "\nRR " + str.tostring(math.abs(tTP - tEn) / math.abs(tEn - tSL), "#.##")
