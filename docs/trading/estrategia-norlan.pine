@@ -12,7 +12,8 @@ strategy("Estrategia Norlan v1", shorttitle="Norlan v1", overlay=true,
      default_qty_type=strategy.fixed, default_qty_value=1,
      commission_type=strategy.commission.cash_per_contract, commission_value=0,
      slippage=2, pyramiding=0, process_orders_on_close=true,
-     margin_long=0, margin_short=0)
+     margin_long=0, margin_short=0,
+     max_lines_count=500, max_labels_count=500, max_boxes_count=500)
 
 // ---------------- Inputs ----------------
 int    pivLen  = input.int(3, "Fuerza del swing (velas a cada lado)", minval=1, display=display.none)
@@ -131,6 +132,20 @@ float tpS = eS - (A - B)
 bool okL = touchL and low > slL and (tpL - eL) / (eL - slL) >= minRR
 bool okS = touchS and high < slS and (eS - tpS) / (slS - eS) >= minRR
 
+
+// ---------------- Dibujo tipo «Posición larga / corta» ----------------
+int extBars = input.int(20, "Largo de las cajas (velas)", minval=3, display=display.none)
+f_draw(bool isL, float en, float sl, float tp) =>
+    int x2 = bar_index + extBars
+    float ptsTP = math.abs(tp - en)
+    float ptsSL = math.abs(en - sl)
+    string txTP = "Target: " + str.tostring(tp, format.mintick) + "  (" + str.tostring(ptsTP, format.mintick) + " pts · " + str.tostring(ptsTP / en * 100, "#.##") + "%)\nRR " + str.tostring(ptsTP / ptsSL, "#.##")
+    string txSL = "Stop: " + str.tostring(sl, format.mintick) + "  (" + str.tostring(ptsSL, format.mintick) + " pts · " + str.tostring(ptsSL / en * 100, "#.##") + "%)"
+    box.new(bar_index, math.max(en, tp), x2, math.min(en, tp), border_color=color.green, bgcolor=color.new(color.green, 75), text=txTP, text_color=color.rgb(0, 160, 90), text_size=size.small, text_valign=isL ? text.align_bottom : text.align_top)
+    box.new(bar_index, math.max(en, sl), x2, math.min(en, sl), border_color=color.red, bgcolor=color.new(color.red, 75), text=txSL, text_color=color.rgb(225, 45, 45), text_size=size.small, text_valign=isL ? text.align_top : text.align_bottom)
+    line.new(bar_index, en, x2, en, color=color.orange, width=2)
+    label.new(bar_index, isL ? sl : sl, (isL ? "COMPRA " : "VENTA ") + str.tostring(en, format.mintick), style=isL ? label.style_label_up : label.style_label_down, color=isL ? color.teal : color.maroon, textcolor=color.white, size=size.small)
+
 var float tSL = na
 var float tTP = na
 var float tEn = na
@@ -138,6 +153,7 @@ var bool beDone = false
 if strategy.position_size == 0 and tradesToday < maxDay
     if okL
         strategy.entry("Long", strategy.long)
+        f_draw(true, close, slL, tpL)
         tSL := slL
         tTP := tpL
         tEn := close
@@ -146,6 +162,7 @@ if strategy.position_size == 0 and tradesToday < maxDay
         zTop := na
     else if okS
         strategy.entry("Short", strategy.short)
+        f_draw(false, close, slS, tpS)
         tSL := slS
         tTP := tpS
         tEn := close
