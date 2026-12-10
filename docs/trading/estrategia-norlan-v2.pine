@@ -1,0 +1,212 @@
+//@version=6
+// ============================================================================
+// Estrategia de NORLAN — v2 (backtest). Lógica de sus indicadores:
+// LuxAlgo SMC (CHoCH/BOS de estructura interna) + Order Block + FVG (ICT) +
+// volumen como order flow aproximado. Entrada al retroceso al FVG del impulso
+// (o al OB), SL detrás del OB, TP en la liquidez contraria (pivote). 24 horas.
+// Herramienta de backtest. NO es consejo financiero.
+// ============================================================================
+strategy("Estrategia Norlan v2", shorttitle="Norlan v2", overlay=true,
+     initial_capital=25000, currency=currency.USD,
+     default_qty_type=strategy.fixed, default_qty_value=1,
+     commission_type=strategy.commission.cash_per_contract, commission_value=0,
+     slippage=2, pyramiding=0, process_orders_on_close=true,
+     margin_long=0, margin_short=0,
+     max_lines_count=500, max_labels_count=500, max_boxes_count=500)
+
+// ---------------- Inputs ----------------
+int    pivLen  = input.int(5, "Estructura interna (velas por lado, como LuxAlgo SMC)", minval=2, display=display.none)
+bool   useFVG  = input.bool(true, "Entrar en FVG del impulso (si no hay, en el OB)", display=display.none)
+bool   onlyCh  = input.bool(false, "Solo después de CHoCH (apagado = CHoCH y BOS)", display=display.none)
+bool   useVol  = input.bool(true, "Volumen alto en el impulso (order flow aproximado)", display=display.none)
+float  volMult = input.float(1.2, "Volumen mínimo vs promedio 20", step=0.1, display=display.none)
+int    slBuf   = input.int(2, "Ticks extra detrás del OB", minval=0, display=display.none)
+float  minRR   = input.float(1.5, "RR mínimo a la liquidez", step=0.25, display=display.none)
+float  fbRR    = input.float(3.0, "RR si no hay liquidez marcada", step=0.25, display=display.none)
+int    maxWait = input.int(60, "Velas máx. esperando el retroceso", minval=5, display=display.none)
+int    maxDay  = input.int(5, "Máx. trades por día", minval=1, display=display.none)
+bool   useBE   = input.bool(false, "Stop a break-even al llegar a 1:1", display=display.none)
+string TZ      = input.string("America/New_York", "Reloj para el cambio de día", display=display.none)
+
+// ---------------- Estructura (pivotes internos) ----------------
+float ph = ta.pivothigh(high, pivLen, pivLen)
+float pl = ta.pivotlow(low, pivLen, pivLen)
+var float lastPH = na
+var int   lastPHBar = na
+var bool  phUsed = true
+var float lastPL = na
+var int   lastPLBar = na
+var bool  plUsed = true
+var array<float> highsArr = array.new<float>()
+var array<float> lowsArr = array.new<float>()
+if not na(ph)
+    lastPH := ph
+    lastPHBar := bar_index - pivLen
+    phUsed := false
+    array.push(highsArr, ph)
+    if array.size(highsArr) > 15
+        array.shift(highsArr)
+if not na(pl)
+    lastPL := pl
+    lastPLBar := bar_index - pivLen
+    plUsed := false
+    array.push(lowsArr, pl)
+    if array.size(lowsArr) > 15
+        array.shift(lowsArr)
+
+var int trend = 0
+float volAvg = ta.sma(volume, 20)
+bool brkUp = not phUsed and close > lastPH
+bool brkDn = not plUsed and close < lastPL
+bool isChUp = brkUp and trend <= 0
+bool isChDn = brkDn and trend >= 0
+
+// zona de entrada armada
+var int   zDir = 0
+var float zTop = na
+var float zBot = na
+var float zSL = na
+var int   zBar = na
+var string zTag = ""
+
+if brkUp
+    phUsed := true
+    // OB alcista: la vela con el mínimo más bajo entre el último pivote alto y el quiebre
+    int n = math.max(1, math.min(bar_index - lastPHBar, 200))
+    float obL = low
+    float obH = high
+    int obI = 0
+    for i = 0 to n
+        if low[i] < obL
+            obL := low[i]
+            obH := high[i]
+            obI := i
+    // FVG alcista más reciente dentro del impulso
+    float fT = na
+    float fB = na
+    for i = 0 to math.max(0, obI - 2)
+        if low[i] > high[i + 2]
+            fT := low[i]
+            fB := high[i + 2]
+            break
+    bool volOk = not useVol or ta.highest(volume, math.max(1, obI + 1)) >= volMult * volAvg
+    if (not onlyCh or isChUp) and volOk
+        zDir := 1
+        zTop := useFVG and not na(fT) ? fT : obH
+        zBot := useFVG and not na(fB) ? fB : obL
+        zSL := obL
+        zBar := bar_index
+        zTag := isChUp ? "CHoCH" : "BOS"
+    trend := 1
+if brkDn
+    plUsed := true
+    int n = math.max(1, math.min(bar_index - lastPLBar, 200))
+    float obH = high
+    float obL = low
+    int obI = 0
+    for i = 0 to n
+        if high[i] > obH
+            obH := high[i]
+            obL := low[i]
+            obI := i
+    float fT = na
+    float fB = na
+    for i = 0 to math.max(0, obI - 2)
+        if high[i] < low[i + 2]
+            fT := low[i + 2]
+            fB := high[i]
+            break
+    bool volOk = not useVol or ta.highest(volume, math.max(1, obI + 1)) >= volMult * volAvg
+    if (not onlyCh or isChDn) and volOk
+        zDir := -1
+        zTop := useFVG and not na(fT) ? fT : obH
+        zBot := useFVG and not na(fB) ? fB : obL
+        zSL := obH
+        zBar := bar_index
+        zTag := isChDn ? "CHoCH" : "BOS"
+    trend := -1
+
+// la zona se cae si rompe el OB o pasa mucho tiempo
+if zDir == 1 and (close < zSL or bar_index - zBar > maxWait)
+    zDir := 0
+if zDir == -1 and (close > zSL or bar_index - zBar > maxWait)
+    zDir := 0
+
+// ---------------- Día ----------------
+int  dayKey = year(time, TZ) * 10000 + month(time, TZ) * 100 + dayofmonth(time, TZ)
+bool newDay = dayKey != dayKey[1]
+var int tradesToday = 0
+if newDay
+    tradesToday := 0
+float tick = syminfo.mintick
+
+// liquidez contraria: pivote más cercano que dé el RR mínimo
+f_tgtUp(float en, float sl) =>
+    float best = na
+    for i = 0 to array.size(highsArr) - 1
+        float h = array.get(highsArr, i)
+        if h > en and (h - en) / (en - sl) >= minRR
+            best := na(best) ? h : math.min(best, h)
+    na(best) ? en + fbRR * (en - sl) : best
+f_tgtDn(float en, float sl) =>
+    float best = na
+    for i = 0 to array.size(lowsArr) - 1
+        float l = array.get(lowsArr, i)
+        if l < en and (en - l) / (sl - en) >= minRR
+            best := na(best) ? l : math.max(best, l)
+    na(best) ? en - fbRR * (sl - en) : best
+
+bool touchL = zDir == 1 and bar_index > zBar and low <= zTop and close > zSL
+bool touchS = zDir == -1 and bar_index > zBar and high >= zBot and close < zSL
+float eL = math.min(zTop, open)
+float eS = math.max(zBot, open)
+float slL = zSL - slBuf * tick
+float slS = zSL + slBuf * tick
+float tpL = touchL ? f_tgtUp(eL, slL) : na
+float tpS = touchS ? f_tgtDn(eS, slS) : na
+bool okL = touchL and eL > slL
+bool okS = touchS and eS < slS
+
+int extBars = input.int(20, "Largo de las cajas (velas)", minval=3, display=display.none)
+f_draw(bool isL, float en, float sl, float tp, string tag) =>
+    int x2 = bar_index + extBars
+    float ptsTP = math.abs(tp - en)
+    float ptsSL = math.abs(en - sl)
+    string txTP = "Target: " + str.tostring(tp, format.mintick) + "  (" + str.tostring(ptsTP, format.mintick) + " pts · " + str.tostring(ptsTP / en * 100, "#.##") + "%)\nRR " + str.tostring(ptsTP / ptsSL, "#.##")
+    string txSL = "Stop: " + str.tostring(sl, format.mintick) + "  (" + str.tostring(ptsSL, format.mintick) + " pts · " + str.tostring(ptsSL / en * 100, "#.##") + "%)"
+    box.new(bar_index, math.max(en, tp), x2, math.min(en, tp), border_color=color.green, bgcolor=color.new(color.green, 75), text=txTP, text_color=color.rgb(0, 160, 90), text_size=size.small, text_valign=isL ? text.align_bottom : text.align_top)
+    box.new(bar_index, math.max(en, sl), x2, math.min(en, sl), border_color=color.red, bgcolor=color.new(color.red, 75), text=txSL, text_color=color.rgb(225, 45, 45), text_size=size.small, text_valign=isL ? text.align_top : text.align_bottom)
+    line.new(bar_index, en, x2, en, color=color.orange, width=2)
+    label.new(bar_index, sl, (isL ? "COMPRA · " : "VENTA · ") + tag, style=isL ? label.style_label_up : label.style_label_down, color=isL ? color.teal : color.maroon, textcolor=color.white, size=size.small)
+
+var float tSL = na
+var float tTP = na
+var float tEn = na
+var bool beDone = false
+if strategy.position_size == 0 and tradesToday < maxDay
+    if okL
+        strategy.entry("Long", strategy.long)
+        f_draw(true, close, slL, tpL, zTag)
+        tSL := slL
+        tTP := tpL
+        tEn := close
+        beDone := false
+        tradesToday += 1
+        zDir := 0
+    else if okS
+        strategy.entry("Short", strategy.short)
+        f_draw(false, close, slS, tpS, zTag)
+        tSL := slS
+        tTP := tpS
+        tEn := close
+        beDone := false
+        tradesToday += 1
+        zDir := 0
+if strategy.position_size > 0
+    if useBE and not beDone and high >= tEn + (tEn - tSL)
+        beDone := true
+    strategy.exit("xL", "Long", stop=beDone ? tEn : tSL, limit=tTP)
+if strategy.position_size < 0
+    if useBE and not beDone and low <= tEn - (tSL - tEn)
+        beDone := true
+    strategy.exit("xS", "Short", stop=beDone ? tEn : tSL, limit=tTP)
