@@ -33,3 +33,15 @@ Arreglos:
 
 Probado en Chrome sin interfaz con datos de prueba, sin errores de página: mapa, pines, total de la semana, campanita con aviso, pantalla grande, foto del mapa, entregar y revertir stock, rechazo con motivo, modo solo lectura.
 Falta la segunda revisión de Poly. No se activa nada ni se sube a Firebase sin el «listo» de Norlan.
+
+## 10 dic (tarde): Firebase creado con Norlan presente
+- Proyecto **agencia-nicaragua** en plan **Spark (gratis, sin tarjeta)**. Gemini y Google Analytics apagados.
+- **Authentication:** acceso con Google habilitado. Nombre público «Agencia Nicaragua», correo de asistencia el de Norlan. Dominio autorizado agregado: furglow31.github.io.
+- **Firestore:** edición Standard, ubicación nam5 (EE. UU., no se puede cambiar), **modo producción**: todo bloqueado hasta que se pongan las reglas. Sin copias de seguridad, porque son de pago.
+- **App web registrada** («Panel Agencia Nicaragua»). La configuración pública está en pwa/firebase-config.js. No es secreta: la protegen las reglas.
+- Siguiente:
+  1. Construir la PWA, que sería este mismo panel con login de Google y datos en Firestore.
+  2. Poner reglas que solo dejen leer y escribir a la cuenta de Norlan.
+  3. Publicarla en GitHub Pages.
+  4. Hacer la doble revisión con Poly.
+  5. Entregarla a mediados de la otra semana.
