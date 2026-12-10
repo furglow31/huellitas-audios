@@ -45,3 +45,16 @@ Falta la segunda revisión de Poly. No se activa nada ni se sube a Firebase sin 
   3. Publicarla en GitHub Pages.
   4. Hacer la doble revisión con Poly.
   5. Entregarla a mediados de la otra semana.
+
+## 10 dic (tarde): app fuera de Claude
+- **Dirección:** https://norwebstudio.com/agencia/. Está en el repo norweb-studio-site, carpeta agencia/, con «noindex» y bloqueada en robots.txt para que Google no la muestre.
+- **Login:** pantalla de entrada con «Entrar con Google». Solo entra norlanp934@gmail.com (con correo verificado). Cualquier otra cuenta ve «no tiene acceso».
+- **Reglas de Firestore publicadas:** solo esa cuenta puede leer y escribir.
+- **Se puede instalar** en teléfono y PC (manifest + service worker; sin internet abre lo que tenga guardado).
+- **shim.js** conecta el panel con Firebase sin cambiar su lógica (claude.use → Firebase).
+- **Probado** con Firebase simulado:
+  1. Entra Norlan: guarda productos y pedidos, suena la campanita.
+  2. Otra cuenta: queda bloqueada.
+  3. El service worker queda activo.
+- En la vista del navegador de la app de Claude el service worker no se registra; en Chrome sí.
+- **Datos:** empieza vacía. Los datos de ensayo del panel en Claude no se pasaron.
