@@ -1,0 +1,209 @@
+//@version=6
+// ============================================================================
+// Estrategia IFVG (modelo de Fede Esses) — versión de Clau v2
+// Barrido de liquidez → FVG en contra se invalida (IFVG) → entrada al cierre.
+// Piscinas: PDH/PDL, Asia (18:00–00:00 NY) y Londres (02:00–05:00 NY).
+// Ventana de entradas: 09:30–11:00 NY. Máx. 2 trades por día.
+// Marcas: triángulo = barrido, círculo = FVG en contra, fondo = ventana.
+// Herramienta de backtest. NO es consejo financiero.
+// ============================================================================
+strategy("IFVG Fede — Clau v2", shorttitle="IFVG Clau v2", overlay=true,
+     initial_capital=25000, currency=currency.USD,
+     default_qty_type=strategy.fixed, default_qty_value=1,
+     commission_type=strategy.commission.cash_per_contract, commission_value=2.5,
+     slippage=2, pyramiding=0, process_orders_on_close=true)
+
+// ---------------- Inputs ----------------
+string TZ       = input.string("America/New_York", "Zona horaria")
+int    winStart = input.int(930,  "Inicio ventana de entradas (HHMM NY)")
+int    winEnd   = input.int(1100, "Fin ventana de entradas (HHMM NY)")
+int    swpStart = input.int(800,  "Desde qué hora cuenta un barrido (HHMM NY)")
+int    fvgLook  = input.int(20,   "Velas hacia atrás para buscar el FVG", minval=3)
+int    maxWait  = input.int(10,   "Velas máx. entre barrido e IFVG", minval=1)
+bool   oneFvg   = input.bool(false, "Exigir UN solo FVG (regla estricta de Fede)")
+bool   useBias  = input.bool(false, "Filtro de bias diario (PDCC)")
+int    slBuf    = input.int(2,    "Ticks extra en el stop", minval=0)
+float  minRR    = input.float(1.0, "RR mínimo para entrar", step=0.25)
+float  fbRR     = input.float(2.0, "RR si no hay piscina contraria", step=0.25)
+int    maxDay   = input.int(2,    "Máx. trades por día", minval=1)
+bool   useBE    = input.bool(true, "Stop a break-even al llegar a 1:1")
+
+// ---------------- Tiempo NY ----------------
+int hhmm  = hour(time, TZ) * 100 + minute(time, TZ)
+bool inWin  = hhmm >= winStart and hhmm < winEnd
+bool swpOk  = hhmm >= swpStart and hhmm < winEnd
+bool inAsia = hhmm >= 1800
+bool inLon  = hhmm >= 200 and hhmm < 500
+int  dayKey = year(time, TZ) * 10000 + month(time, TZ) * 100 + dayofmonth(time, TZ)
+bool newDay = dayKey != dayKey[1]
+
+// ---------------- Piscinas de liquidez ----------------
+float pdH = request.security(syminfo.tickerid, "D", high[1], lookahead=barmerge.lookahead_on)
+float pdL = request.security(syminfo.tickerid, "D", low[1],  lookahead=barmerge.lookahead_on)
+float pdC = request.security(syminfo.tickerid, "D", close[1], lookahead=barmerge.lookahead_on)
+float ppH = request.security(syminfo.tickerid, "D", high[2], lookahead=barmerge.lookahead_on)
+float ppL = request.security(syminfo.tickerid, "D", low[2],  lookahead=barmerge.lookahead_on)
+
+var float asH = na
+var float asL = na
+var float lnH = na
+var float lnL = na
+if inAsia and not inAsia[1]
+    asH := high
+    asL := low
+else if inAsia
+    asH := math.max(asH, high)
+    asL := math.min(asL, low)
+if inLon and not inLon[1]
+    lnH := high
+    lnL := low
+else if inLon
+    lnH := math.max(lnH, high)
+    lnL := math.min(lnL, low)
+
+bool biasL = not useBias or pdC > ppH
+bool biasS = not useBias or pdC < ppL
+
+// ---------------- FVG ----------------
+// FVG bajista (en contra de un long): high de la vela actual < low de hace 2 velas
+bool bearFvg = high < low[2]
+bool bullFvg = low > high[2]
+var float bTop = na
+var float bBot = na
+var int bBar = na
+var bool bDead = true
+var float uTop = na
+var float uBot = na
+var int uBar = na
+var bool uDead = true
+var array<int> bearBars = array.new<int>()
+var array<int> bullBars = array.new<int>()
+if bearFvg
+    bTop := low[2]
+    bBot := high
+    bBar := bar_index
+    bDead := false
+    array.push(bearBars, bar_index)
+if bullFvg
+    uTop := low
+    uBot := high[2]
+    uBar := bar_index
+    uDead := false
+    array.push(bullBars, bar_index)
+cntSince(array<int> a, int fromBar) =>
+    int c = 0
+    int n = array.size(a)
+    for i = n - 1 to 0
+        if n == 0
+            break
+        if array.get(a, i) < fromBar
+            break
+        c += 1
+    c
+
+// ---------------- Barridos ----------------
+float poolL = na
+for p in array.from(pdL, asL, lnL)
+    if not na(p) and low < p and close > p
+        poolL := na(poolL) ? p : math.min(poolL, p)
+float poolH = na
+for p in array.from(pdH, asH, lnH)
+    if not na(p) and high > p and close < p
+        poolH := na(poolH) ? p : math.max(poolH, p)
+
+var int sLBar = na
+var float sLLow = na
+var bool armL = false
+var int sHBar = na
+var float sHHigh = na
+var bool armS = false
+bool sweepL = swpOk and not na(poolL) and not bDead and bar_index - bBar <= fvgLook and (not oneFvg or cntSince(bearBars, bar_index - fvgLook) == 1)
+bool sweepS = swpOk and not na(poolH) and not uDead and bar_index - uBar <= fvgLook and (not oneFvg or cntSince(bullBars, bar_index - fvgLook) == 1)
+if sweepL
+    sLBar := bar_index
+    sLLow := low
+    armL := true
+if sweepS
+    sHBar := bar_index
+    sHHigh := high
+    armS := true
+if armL and bar_index - sLBar > maxWait
+    armL := false
+if armS and bar_index - sHBar > maxWait
+    armS := false
+
+// ---------------- Entradas ----------------
+var int tradesToday = 0
+if newDay
+    tradesToday := 0
+bool ifvgL = armL and not bDead and close > bTop
+bool ifvgS = armS and not uDead and close < uBot
+
+float tick = syminfo.mintick
+var float tSL = na
+var float tTP = na
+var float tEn = na
+var bool beDone = false
+nearestAbove(float px) =>
+    float r = na
+    for p in array.from(pdH, asH, lnH)
+        if not na(p) and p > px
+            r := na(r) ? p : math.min(r, p)
+    r
+nearestBelow(float px) =>
+    float r = na
+    for p in array.from(pdL, asL, lnL)
+        if not na(p) and p < px
+            r := na(r) ? p : math.max(r, p)
+    r
+
+if strategy.position_size == 0 and inWin and tradesToday < maxDay
+    if ifvgL and biasL
+        float sl = math.min(sLLow, low) - slBuf * tick
+        float risk = close - sl
+        float tp = nearestAbove(close)
+        tp := na(tp) ? close + fbRR * risk : tp
+        if risk > 0 and (tp - close) / risk >= minRR
+            strategy.entry("Long", strategy.long)
+            tSL := sl
+            tTP := tp
+            tEn := close
+            beDone := false
+            tradesToday += 1
+        armL := false
+    else if ifvgS and biasS
+        float sl = math.max(sHHigh, high) + slBuf * tick
+        float risk = sl - close
+        float tp = nearestBelow(close)
+        tp := na(tp) ? close - fbRR * risk : tp
+        if risk > 0 and (close - tp) / risk >= minRR
+            strategy.entry("Short", strategy.short)
+            tSL := sl
+            tTP := tp
+            tEn := close
+            beDone := false
+            tradesToday += 1
+        armS := false
+
+// Un FVG queda muerto cuando el precio lo invalida (se usó o no)
+if not bDead and close > bTop
+    bDead := true
+if not uDead and close < uBot
+    uDead := true
+
+// ---------------- Salidas ----------------
+if strategy.position_size > 0
+    if useBE and not beDone and high >= tEn + (tEn - tSL)
+        beDone := true
+    strategy.exit("xL", "Long", stop=beDone ? tEn : tSL, limit=tTP)
+if strategy.position_size < 0
+    if useBE and not beDone and low <= tEn - (tSL - tEn)
+        beDone := true
+    strategy.exit("xS", "Short", stop=beDone ? tEn : tSL, limit=tTP)
+
+// ---------------- Marcas ----------------
+bgcolor(inWin ? color.new(color.blue, 93) : na, title="Ventana")
+plotshape(sweepL, "Barrido bajo", shape.triangleup, location.belowbar, color.orange, size=size.tiny)
+plotshape(sweepS, "Barrido alto", shape.triangledown, location.abovebar, color.orange, size=size.tiny)
+plotshape(bearFvg, "FVG bajista", shape.circle, location.abovebar, color.new(color.red, 60), size=size.auto)
+plotshape(bullFvg, "FVG alcista", shape.circle, location.belowbar, color.new(color.green, 60), size=size.auto)
