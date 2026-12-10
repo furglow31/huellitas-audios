@@ -38,7 +38,8 @@ strategy("IFVG — Fede Esses (NQ) v1", shorttitle="IFVG FE v1", overlay=true,
 // 1) INPUTS
 // ----------------------------------------------------------------------------
 int    contractsIn = input.int(1, "Contratos por trade", minval=1, group="General")
-string tzIn        = input.timezone("America/New_York", "Zona horaria", group="General")
+string tzIn        = input.string("America/New_York", "Zona horaria",
+     options=["America/New_York", "America/Chicago", "America/Los_Angeles", "UTC"], group="General")
 
 bool   use4hIn     = input.bool(false, "Filtro de estructura 4H (confluencia opcional)", group="Bias diario")
 int    h4LenIn     = input.int(5, "Longitud de swing 4H", minval=1, group="Bias diario")
