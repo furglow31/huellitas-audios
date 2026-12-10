@@ -1,6 +1,9 @@
 //@version=6
 // ============================================================================
-// Estrategia IFVG — Modelo de Fede Esses (v1, NÚCLEO MECÁNICO)
+// Estrategia IFVG — Modelo de Fede Esses (v1.1, NÚCLEO MECÁNICO)
+// v1.1 (diagnóstico, tras 0 trades en la primera corrida): input para apagar
+// el bias PDCC, espera del IFVG en 10 velas por defecto y etiqueta en el
+// gráfico donde se cae un setup (barrido sin FVG único o sin IFVG).
 // ----------------------------------------------------------------------------
 // Implementa el modelo base documentado en reglas-estrategia.md (§3 y §4):
 //   Bias diario PDCC → barrido de liquidez (mecha) → exactamente UN FVG en el
@@ -25,7 +28,7 @@
 // Esto NO es consejo financiero; es una herramienta de backtest.
 // ============================================================================
 
-strategy("IFVG — Fede Esses (NQ) v1", shorttitle="IFVG FE v1", overlay=true,
+strategy("IFVG — Fede Esses (NQ) v1.1", shorttitle="IFVG FE v1.1", overlay=true,
      initial_capital=25000, currency=currency.USD,
      commission_type=strategy.commission.cash_per_contract,
      commission_value=2.5,
@@ -41,6 +44,7 @@ int    contractsIn = input.int(1, "Contratos por trade", minval=1, group="Genera
 string tzIn        = input.string("America/New_York", "Zona horaria",
      options=["America/New_York", "America/Chicago", "America/Los_Angeles", "UTC"], group="General")
 
+bool   useBiasIn   = input.bool(true, "Usar filtro de bias PDCC (apágalo para diagnosticar)", group="Bias diario")
 bool   use4hIn     = input.bool(false, "Filtro de estructura 4H (confluencia opcional)", group="Bias diario")
 int    h4LenIn     = input.int(5, "Longitud de swing 4H", minval=1, group="Bias diario")
 
@@ -49,7 +53,7 @@ string asiaSesIn   = input.session("1800-0000", "Sesión Asia", group="Horario y
 string lonSesIn    = input.session("0200-0500", "Sesión Londres", group="Horario y sesiones")
 
 int    dispIn      = input.int(15, "Velas de desplazamiento a revisar (camino al barrido)", minval=3, group="Setup IFVG")
-int    waitIn      = input.int(3, "Velas máx. de espera del IFVG tras el barrido", minval=1, group="Setup IFVG")
+int    waitIn      = input.int(10, "Velas máx. de espera del IFVG tras el barrido", minval=1, group="Setup IFVG")
 int    swingExecIn = input.int(5, "Longitud de swing (TF de ejecución)", minval=1, group="Setup IFVG")
 int    swingHtfIn  = input.int(5, "Longitud de swing 15M", minval=1, group="Setup IFVG")
 int    eqTolIn     = input.int(10, "Tolerancia EQH/EQL (ticks)", minval=0, group="Setup IFVG")
@@ -65,6 +69,7 @@ bool   closeEodIn  = input.bool(false, "Cerrar posición a las 16:00 NY", group=
 bool   useSmtIn    = input.bool(false, "Filtro SMT NQ/ES (A+) — SIN EFECTO en v1", group="A+ (pendiente)")
 bool   useCisdIn   = input.bool(false, "Filtro CISD (A+) — SIN EFECTO en v1", group="A+ (pendiente)")
 
+bool   showDiagIn  = input.bool(true, "Etiqueta diagnóstica (dónde se cae el setup)", group="Dibujo")
 bool   showLvlIn   = input.bool(false, "Mostrar niveles (PDH/PDL, sesiones, swings 15M)", group="Dibujo")
 bool   showBgIn    = input.bool(false, "Fondo según bias del día", group="Dibujo")
 bool   showLblIn   = input.bool(false, "Etiquetas (bias, barrido, IFVG)", group="Dibujo")
@@ -209,6 +214,9 @@ bool biasShort = not na(pdC) and not na(p2L) and pdC < p2L
 if use4hIn
     biasLong  := biasLong and h4Trend == 1
     biasShort := biasShort and h4Trend == -1
+if not useBiasIn
+    biasLong  := true
+    biasShort := true
 
 // ----------------------------------------------------------------------------
 // 8) SWINGS DE LA TF DE EJECUCIÓN (para el stop loss)
@@ -282,6 +290,9 @@ if flat and not tradeActive and not armed and tradesToday < maxTradesIn
                          color=color.new(color.orange, 0), textcolor=color.white, size=size.tiny)
                 fvgBox := box.new(bar_index, topL, bar_index + waitIn + 1, botL, xloc=xloc.bar_index,
                      bgcolor=color.new(color.red, 85), border_color=color.new(color.red, 40))
+            else if showDiagIn
+                label.new(bar_index, low, "FVG≠1 (" + str.tostring(cntL) + ")", style=label.style_label_up,
+                     color=color.new(color.gray, 20), textcolor=color.white, size=size.tiny)
     if biasShort
         float sweptS = na
         if not na(lastSH15) and high > lastSH15 and close < lastSH15
@@ -309,6 +320,9 @@ if flat and not tradeActive and not armed and tradesToday < maxTradesIn
                          color=color.new(color.orange, 0), textcolor=color.white, size=size.tiny)
                 fvgBox := box.new(bar_index, topS, bar_index + waitIn + 1, botS, xloc=xloc.bar_index,
                      bgcolor=color.new(color.green, 85), border_color=color.new(color.green, 40))
+            else if showDiagIn
+                label.new(bar_index, high, "FVG≠1 (" + str.tostring(cntS) + ")", style=label.style_label_down,
+                     color=color.new(color.gray, 20), textcolor=color.white, size=size.tiny)
 
 // ----------------------------------------------------------------------------
 // 11) GATILLO IFVG: una vela cierra con el cuerpo del otro lado del FVG único
@@ -405,6 +419,10 @@ if armed
             box.delete(fvgBox)
             fvgBox := na
     else if cancelled or expired or not dirBiasOk
+        if showDiagIn
+            label.new(bar_index, armDir == 1 ? low : high, "Sin IFVG",
+                 style=armDir == 1 ? label.style_label_up : label.style_label_down,
+                 color=color.new(color.gray, 20), textcolor=color.white, size=size.tiny)
         armed := false
         if not na(fvgBox)
             box.delete(fvgBox)
