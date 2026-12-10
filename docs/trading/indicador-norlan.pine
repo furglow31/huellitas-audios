@@ -159,8 +159,13 @@ if pos == 0 and tradesToday < maxDay
         zTop := na
 if sigL or sigS
     int x2 = bar_index + extBars
-    box.new(bar_index, math.max(tEn, tTP), x2, math.min(tEn, tTP), border_color=color.green, bgcolor=color.new(color.green, 75))
-    box.new(bar_index, math.max(tEn, tSL), x2, math.min(tEn, tSL), border_color=color.red, bgcolor=color.new(color.red, 75))
+    float ptsTP = math.abs(tTP - tEn)
+    float ptsSL = math.abs(tEn - tSL)
+    string txTP = "Target: " + str.tostring(tTP, format.mintick) + "  (" + str.tostring(ptsTP, format.mintick) + " pts · " + str.tostring(ptsTP / tEn * 100, "#.##") + "%)"
+    string txSL = "Stop: " + str.tostring(tSL, format.mintick) + "  (" + str.tostring(ptsSL, format.mintick) + " pts · " + str.tostring(ptsSL / tEn * 100, "#.##") + "%)"
+    string txRR = "RR " + str.tostring(ptsTP / ptsSL, "#.##")
+    box.new(bar_index, math.max(tEn, tTP), x2, math.min(tEn, tTP), border_color=color.green, bgcolor=color.new(color.green, 75, text=txTP + "\n" + txRR, text_color=color.white, text_size=size.small, text_halign=text.align_center, text_valign=(tTP > tEn ? text.align_bottom : text.align_top))
+    box.new(bar_index, math.max(tEn, tSL), x2, math.min(tEn, tSL), border_color=color.red, bgcolor=color.new(color.red, 75, text=txSL, text_color=color.white, text_size=size.small, text_halign=text.align_center, text_valign=(tSL > tEn ? text.align_bottom : text.align_top))
     line.new(bar_index, tEn, x2, tEn, color=color.orange, width=2)
     label.new(x2, tEn, "Entrada " + str.tostring(tEn, format.mintick), style=label.style_label_left, color=color.orange, textcolor=color.black, size=size.small)
     label.new(x2, tSL, "SL " + str.tostring(tSL, format.mintick), style=label.style_label_left, color=color.red, textcolor=color.white, size=size.small)
