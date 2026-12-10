@@ -137,14 +137,20 @@ float tick = syminfo.mintick
 // liquidez contraria: pivote más cercano que dé el RR mínimo
 f_tgtUp(float en, float sl) =>
     float best = na
-    for i = 0 to array.size(highsArr) - 1
+    int sz = array.size(highsArr)
+    for i = 0 to (sz > 0 ? sz - 1 : 0)
+        if sz == 0
+            break
         float h = array.get(highsArr, i)
         if h > en and (h - en) / (en - sl) >= minRR
             best := na(best) ? h : math.min(best, h)
     na(best) ? en + fbRR * (en - sl) : best
 f_tgtDn(float en, float sl) =>
     float best = na
-    for i = 0 to array.size(lowsArr) - 1
+    int sz = array.size(lowsArr)
+    for i = 0 to (sz > 0 ? sz - 1 : 0)
+        if sz == 0
+            break
         float l = array.get(lowsArr, i)
         if l < en and (en - l) / (sl - en) >= minRR
             best := na(best) ? l : math.max(best, l)
