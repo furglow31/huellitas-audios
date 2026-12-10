@@ -24,3 +24,24 @@
 - **Oro:** no se probó todavía.
 
 En TradingView, «Estrategia Norlan v3.1» y «Norlan — Señales v3.1» están en favoritos. El modo se cambia en Ajustes, en «Cómo entrar al llegar a la zona». El indicador trae una alerta extra: «setup en la zona», que avisa cuando el precio llega y empieza a esperar la ruptura.
+
+## Historial más largo: 1 hora (1 ene 2025 – 10 dic 2026, casi 2 años)
+
+En 1 hora, que es la temporalidad con más historial en el plan Essential, pierden las tres formas:
+
+| Modo | Trades | Aciertos | PF | Resultado | Caída |
+|---|---|---|---|---|---|
+| Directo | 198 | 25% | 0.98 | −7,535 | 95,000 |
+| Ruptura + retroceso | 79 | 18% | 0.79 | −32,805 | 54,905 |
+| Rompimiento | 84 | 23% | 0.77 | −67,905 | 77,765 |
+
+Historial que da el plan en cada temporalidad:
+- 1m: 11 días
+- 2m: 25 días
+- 3m: 1 mes
+- 5m: 2 meses
+- 10m: 3 meses
+- 15m: 5 meses
+- 1H: casi 2 años
+
+Para años en 1 a 5 minutos hace falta Deep Backtesting (Premium, pagado) o datos externos.
