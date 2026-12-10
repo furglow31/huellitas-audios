@@ -1,6 +1,8 @@
 //@version=6
 // ============================================================================
-// Estrategia IFVG — Modelo de Fede Esses (v1.1, NÚCLEO MECÁNICO)
+// Estrategia IFVG — Modelo de Fede Esses (v1.2 DEBUG, NÚCLEO MECÁNICO)
+// v1.2 (depuración, tras 0 trades también en la v1.1): marcas DEBUG para ver
+// qué etapa nunca prende — ventana horaria, barrido, conteo de FVG y piscinas.
 // v1.1 (diagnóstico, tras 0 trades en la primera corrida): input para apagar
 // el bias PDCC, espera del IFVG en 10 velas por defecto y etiqueta en el
 // gráfico donde se cae un setup (barrido sin FVG único o sin IFVG).
@@ -28,7 +30,7 @@
 // Esto NO es consejo financiero; es una herramienta de backtest.
 // ============================================================================
 
-strategy("IFVG — Fede Esses (NQ) v1.1", shorttitle="IFVG FE v1.1", overlay=true,
+strategy("IFVG — Fede Esses (NQ) v1.2 DEBUG", shorttitle="IFVG FE v1.2dbg", overlay=true,
      initial_capital=25000, currency=currency.USD,
      commission_type=strategy.commission.cash_per_contract,
      commission_value=2.5,
@@ -70,6 +72,7 @@ bool   useSmtIn    = input.bool(false, "Filtro SMT NQ/ES (A+) — SIN EFECTO en 
 bool   useCisdIn   = input.bool(false, "Filtro CISD (A+) — SIN EFECTO en v1", group="A+ (pendiente)")
 
 bool   showDiagIn  = input.bool(true, "Etiqueta diagnóstica (dónde se cae el setup)", group="Dibujo")
+bool   showDebugIn = input.bool(true, "Modo DEBUG (marcas W/B/A y conteos en Datos)", group="Debug")
 bool   showLvlIn   = input.bool(false, "Mostrar niveles (PDH/PDL, sesiones, swings 15M)", group="Dibujo")
 bool   showBgIn    = input.bool(false, "Fondo según bias del día", group="Dibujo")
 bool   showLblIn   = input.bool(false, "Etiquetas (bias, barrido, IFVG)", group="Dibujo")
@@ -261,6 +264,7 @@ if newDayNY
 //     Barrido = la mecha perfora la piscina y el cierre vuelve dentro
 //     (manipulación sin desplazamiento de cierre sostenido).
 // ----------------------------------------------------------------------------
+bool dbgSweep = false   // DEBUG v1.2: se marca si en esta vela hubo barrido
 bool flat = strategy.position_size == 0
 if flat and not tradeActive and not armed and tradesToday < maxTradesIn
     if biasLong
@@ -276,6 +280,7 @@ if flat and not tradeActive and not armed and tradesToday < maxTradesIn
         if not na(eqlLvl) and low < eqlLvl and close > eqlLvl
             sweptL := na(sweptL) ? eqlLvl : math.min(sweptL, eqlLvl)
         if not na(sweptL)
+            dbgSweep := true
             [cntL, topL, botL] = f_findFVG(true)
             if cntL == 1
                 armed      := true
@@ -306,6 +311,7 @@ if flat and not tradeActive and not armed and tradesToday < maxTradesIn
         if not na(eqhLvl) and high > eqhLvl and close < eqhLvl
             sweptS := na(sweptS) ? eqhLvl : math.max(sweptS, eqhLvl)
         if not na(sweptS)
+            dbgSweep := true
             [cntS, topS, botS] = f_findFVG(false)
             if cntS == 1
                 armed      := true
@@ -472,3 +478,22 @@ plot(showLvlIn ? lonH : na, "Londres H", color=color.new(color.purple, 20), styl
 plot(showLvlIn ? lonL : na, "Londres L", color=color.new(color.purple, 20), style=plot.style_linebr)
 plot(showLvlIn ? lastSH15 : na, "Swing 15M H", color=color.new(color.teal, 30), style=plot.style_linebr)
 plot(showLvlIn ? lastSL15 : na, "Swing 15M L", color=color.new(color.teal, 30), style=plot.style_linebr)
+
+// ----------------------------------------------------------------------------
+// 14) DEBUG v1.2 — ver qué etapa nunca prende (pedido de Clau, 2026-12-09)
+//     W = vela dentro de la ventana 9:30–11:00 · B = hubo barrido ·
+//     A = setup armado esperando el IFVG. Los conteos van a la ventana de
+//     Datos (Data Window) de TradingView, no ensucian el gráfico.
+// ----------------------------------------------------------------------------
+[dbgCntBear, dbgTopB, dbgBotB] = f_findFVG(true)
+[dbgCntBull, dbgTopU, dbgBotU] = f_findFVG(false)
+plotchar(showDebugIn and inWindow, "DEBUG ventana", "W", location.bottom, color.new(color.yellow, 0), size=size.tiny)
+plotchar(showDebugIn and dbgSweep, "DEBUG barrido", "B", location.bottom, color.new(color.orange, 0), size=size.tiny)
+plotchar(showDebugIn and armed, "DEBUG armado", "A", location.bottom, color.new(color.aqua, 0), size=size.tiny)
+plot(showDebugIn ? dbgCntBear : na, "DEBUG FVG bajistas válidos (para long)", display=display.data_window)
+plot(showDebugIn ? dbgCntBull : na, "DEBUG FVG alcistas válidos (para short)", display=display.data_window)
+plot(showDebugIn ? (na(lastSL15) ? 0 : 1) : na, "DEBUG hay swing 15M L", display=display.data_window)
+plot(showDebugIn ? (na(lastSH15) ? 0 : 1) : na, "DEBUG hay swing 15M H", display=display.data_window)
+plot(showDebugIn ? (na(asiaL) ? 0 : 1) : na, "DEBUG hay Asia L", display=display.data_window)
+plot(showDebugIn ? (na(lonL) ? 0 : 1) : na, "DEBUG hay Londres L", display=display.data_window)
+plot(showDebugIn ? (na(pdL) ? 0 : 1) : na, "DEBUG hay PDL", display=display.data_window)
