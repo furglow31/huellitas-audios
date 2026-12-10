@@ -14,3 +14,15 @@ Causa de los 0 trades de las versiones anteriores: margen 100% (25K no alcanza p
 | 15m | 30 jun – 10 dic | 15 | 13% (2/15) | 0.72 | −6,865 | 32,388 |
 
 Ojo: 12–18 trades por temporalidad es muy poca muestra para concluir. 5 años no se pueden con el plan actual de TradingView (limita las velas); requiere Deep Backtesting (plan Premium, de pago) o datos históricos de NQ intradía.
+
+## CFD (OANDA), plan Essential (historial limitado), sin comisión, 1 unidad
+Escala: NAS100 ×20 ≈ 1 NQ; XAUUSD ×100 ≈ 1 GC. Valores ya escalados.
+
+| TF | Rango | NAS100: trades / aciertos / PF / resultado | ORO: trades / aciertos / PF / resultado |
+|---|---|---|---|
+| 1m | 29 nov–10 dic | 13 / 23% / 0.87 / −1,028 | 6 / 33% / 2.06 / +1,520 |
+| 2m | 15 nov–10 dic | 13 / 31% / 1.10 / +852 | 14 / 21% / 1.77 / +1,612 |
+| 3m | 8 nov–10 dic | 11 / 27% / 0.41 / −8,460 | 9 / 33% / 1.95 / +1,623 |
+| 5m | 18 oct–10 dic | 16 / 31% / 0.73 / −7,006 | 12 / 25% / 1.48 / +2,459 |
+| 10m | 30 ago–10 dic | 18 / 33% / 0.95 / −1,378 | 18 / 28% / 0.73 / −4,401 |
+| 15m | 30 jun–10 dic | 14 / 7% / 0.08 / −28,454 | 20 / 40% / 2.17 / +18,189 |
