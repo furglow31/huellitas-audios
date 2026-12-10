@@ -1,109 +1,144 @@
 //@version=6
 // ============================================================================
-// Indicador de NORLAN — Señales v1
-// Misma lógica que «Estrategia Norlan v1». Marca COMPRA / VENTA con caja de TP
-// (verde) y de SL (roja), entrada, SL y TP con su precio. Cualquier mercado y
-// temporalidad, 24 horas. NO es consejo financiero.
+// NORLAN v2 — BOS + FVG (liquidez y continuación del impulso) + order flow
+// Después del BOS, entra cuando el precio regresa a un FVG que dejó el impulso
+// y lo respeta, con tendencia alineada en temporalidades altas y delta de
+// volumen a favor (aproximación de order flow: TradingView no tiene order flow
+// real). SL detrás del FVG; TP = segundo movimiento (mismo tamaño del impulso,
+// mínimo 2R). El 61.8 de la temporalidad grande se dibuja como contexto.
+// Dibuja FVG, BOS y cajas de posición. NO es consejo financiero.
 // ============================================================================
-indicator("Norlan — Señales v1", shorttitle="Norlan Señales", overlay=true,
+indicator("Norlan — Señales v2", shorttitle="Norlan Señales", overlay=true,
      max_lines_count=500, max_labels_count=500, max_boxes_count=500)
 
 // ---------------- Inputs ----------------
 int    pivLen  = input.int(3, "Fuerza del swing (velas a cada lado)", minval=1, display=display.none)
-float  fibLo   = input.float(0.5,   "Zona Fibo desde", step=0.01, display=display.none)
-float  fibHi   = input.float(0.705, "Zona Fibo hasta (61.8 en el medio)", step=0.01, display=display.none)
-int    slBuf   = input.int(2, "Ticks extra detrás del swing", minval=0, display=display.none)
+int    fvgMax  = input.int(60, "Velas que vive un FVG sin tocar", minval=5, display=display.none)
+float  fvgMin  = input.float(0.0, "Tamaño mínimo del FVG (puntos, 0 = cualquiera)", step=0.25, display=display.none)
+int    slBuf   = input.int(2, "Ticks extra detrás del stop", minval=0, display=display.none)
 float  minRR   = input.float(1.0, "RR mínimo", step=0.25, display=display.none)
-int    maxDay  = input.int(2, "Máx. trades por día", minval=1, display=display.none)
-bool   useBE   = input.bool(false, "Stop a break-even al llegar a 1:1", display=display.none)
+int    maxDay  = input.int(6, "Máx. trades por día", minval=1, display=display.none)
 string TZ      = input.string("America/New_York", "Reloj para el cambio de día", display=display.none)
-bool   tf1On   = input.bool(true, "Tendencia 15m", group="Tendencia en todas las temporalidades", display=display.none)
-bool   tf2On   = input.bool(true, "Tendencia 1H",  group="Tendencia en todas las temporalidades", display=display.none)
-bool   tf3On   = input.bool(true, "Tendencia 4H",  group="Tendencia en todas las temporalidades", display=display.none)
-bool   tf4On   = input.bool(true, "Tendencia Diario", group="Tendencia en todas las temporalidades", display=display.none)
-int    emaLen  = input.int(50, "EMA para medir la tendencia", group="Tendencia en todas las temporalidades", display=display.none)
+bool   useOF   = input.bool(true, "Confirmar con order flow (delta de volumen aproximado)", group="Order flow", display=display.none)
+int    ofLen   = input.int(3, "Velas para el delta", minval=1, group="Order flow", display=display.none)
+bool   useTr   = input.bool(true, "Tendencia alineada en temporalidades altas", group="Tendencia", display=display.none)
+int    emaLen  = input.int(50, "EMA de tendencia", group="Tendencia", display=display.none)
+string htf     = input.timeframe("240", "Temporalidad grande para el Fibo 61.8", group="Fibo", display=display.none)
+bool   showFVG = input.bool(true, "Dibujar FVG", group="Dibujo", display=display.none)
+bool   showBOS = input.bool(true, "Dibujar BOS y swings", group="Dibujo", display=display.none)
+bool   showFib = input.bool(true, "Dibujar 61.8 de la temporalidad grande", group="Dibujo", display=display.none)
 
-// ---------------- Tendencia (todas las temporalidades) ----------------
+// ---------------- Tendencia en temporalidades altas ----------------
 f_tr(tf) =>
     request.security(syminfo.tickerid, tf, close > ta.ema(close, emaLen) ? 1 : -1, lookahead=barmerge.lookahead_off)
-int tc  = close > ta.ema(close, emaLen) ? 1 : -1
-int t1  = timeframe.in_seconds() <= 900 and tf1On ? f_tr("15") : 0
-int t2  = timeframe.in_seconds() <= 3600 and tf2On ? f_tr("60") : 0
-int t3  = timeframe.in_seconds() <= 14400 and tf3On ? f_tr("240") : 0
-int t4  = tf4On ? f_tr("D") : 0
-bool trUp = tc == 1 and t1 >= 0 and t2 >= 0 and t3 >= 0 and t4 >= 0
-bool trDn = tc == -1 and t1 <= 0 and t2 <= 0 and t3 <= 0 and t4 <= 0
+int t1 = timeframe.in_seconds() < 900 ? f_tr("15") : 0
+int t2 = timeframe.in_seconds() < 3600 ? f_tr("60") : 0
+int t3 = timeframe.in_seconds() < 14400 ? f_tr("240") : 0
+bool trUp = not useTr or (t1 >= 0 and t2 >= 0 and t3 >= 0 and (t1 + t2 + t3) > 0)
+bool trDn = not useTr or (t1 <= 0 and t2 <= 0 and t3 <= 0 and (t1 + t2 + t3) < 0)
+
+// ---------------- Order flow aproximado (delta de volumen) ----------------
+float sv = close > open ? volume : close < open ? -volume : 0.0
+float delta = math.sum(sv, ofLen)
+bool ofUp = not useOF or delta > 0
+bool ofDn = not useOF or delta < 0
 
 // ---------------- Estructura: swings y BOS ----------------
 float ph = ta.pivothigh(high, pivLen, pivLen)
 float pl = ta.pivotlow(low, pivLen, pivLen)
 var float lastPH = na
 var float lastPL = na
-var int   lastPLBar = na
-var int   lastPHBar = na
+var int lastPHBar = na
+var int lastPLBar = na
+var bool phBroken = true
+var bool plBroken = true
 if not na(ph)
     lastPH := ph
     lastPHBar := bar_index - pivLen
+    phBroken := false
 if not na(pl)
     lastPL := pl
     lastPLBar := bar_index - pivLen
-
-// Estado del setup: dir 1 = impulso alcista, -1 = bajista
-var int   dir = 0
-var float A = na      // origen del impulso (100%)
-var float B = na      // extremo del impulso (0%)
-var int   aBar = na
-var bool  brokeL = false
-var bool  brokeS = false
-bool bosUp = not na(lastPH) and close > lastPH and close[1] <= lastPH
-bool bosDn = not na(lastPL) and close < lastPL and close[1] >= lastPL
-if bosUp and not na(lastPL)
+    plBroken := false
+bool bosUp = not phBroken and not na(lastPH) and close > lastPH
+bool bosDn = not plBroken and not na(lastPL) and close < lastPL
+var int dir = 0
+var float impStart = na
+var float impEnd = na
+if bosUp
+    phBroken := true
     dir := 1
-    A := lastPL
-    aBar := lastPLBar
-    B := high
-else if bosDn and not na(lastPH)
+    impStart := lastPL
+    impEnd := high
+    if showBOS
+        line.new(lastPHBar, lastPH, bar_index, lastPH, color=color.new(color.teal, 0), style=line.style_dashed, width=1)
+        label.new(bar_index, lastPH, "BOS", style=label.style_none, textcolor=color.teal, size=size.small)
+if bosDn
+    plBroken := true
     dir := -1
-    A := lastPH
-    aBar := lastPHBar
-    B := low
-// el impulso sigue mientras hace nuevos extremos
-if dir == 1 and high > B
-    B := high
-if dir == -1 and low < B
-    B := low
+    impStart := lastPH
+    impEnd := low
+    if showBOS
+        line.new(lastPLBar, lastPL, bar_index, lastPL, color=color.new(color.red, 0), style=line.style_dashed, width=1)
+        label.new(bar_index, lastPL, "BOS", style=label.style_none, textcolor=color.red, size=size.small)
 
-// ---------------- FVG dentro del impulso, en la zona del 61.8 ----------------
-var float zTop = na
-var float zBot = na
-float lvl618 = dir == 1 ? B - 0.618 * (B - A) : dir == -1 ? B + 0.618 * (A - B) : na
-float zHi = dir == 1 ? B - fibLo * (B - A) : dir == -1 ? B + fibHi * (A - B) : na
-float zLo = dir == 1 ? B - fibHi * (B - A) : dir == -1 ? B + fibLo * (A - B) : na
-// FVG alcista: low > high[2]; bajista: high < low[2]
-if dir == 1 and low > high[2] and bar_index - 2 >= aBar
-    float fT = low
-    float fB = high[2]
-    if fT >= zLo and fB <= zHi
-        if na(zTop) or math.abs((fT + fB) / 2 - lvl618) < math.abs((zTop + zBot) / 2 - lvl618)
-            zTop := fT
-            zBot := fB
-if dir == -1 and high < low[2] and bar_index - 2 >= aBar
-    float fT = low[2]
-    float fB = high
-    if fT >= zLo and fB <= zHi
-        if na(zTop) or math.abs((fT + fB) / 2 - lvl618) < math.abs((zTop + zBot) / 2 - lvl618)
-            zTop := fT
-            zBot := fB
-if bosUp or bosDn
-    zTop := na
-    zBot := na
-// setup se cae si el precio rompe el origen del impulso
-if dir == 1 and close < A
-    dir := 0
-    zTop := na
-if dir == -1 and close > A
-    dir := 0
-    zTop := na
+if dir == 1 and high > impEnd
+    impEnd := high
+if dir == -1 and low < impEnd
+    impEnd := low
+
+// ---------------- FVG del impulso (liquidez + continuación) ----------------
+var array<float> fTop = array.new<float>()
+var array<float> fBot = array.new<float>()
+var array<int>   fDir = array.new<int>()
+var array<int>   fBar = array.new<int>()
+var array<box>   fBox = array.new<box>()
+bool bullF = low > high[2] and (low - high[2]) >= fvgMin
+bool bearF = high < low[2] and (low[2] - high) >= fvgMin
+if bullF
+    array.push(fTop, low)
+    array.push(fBot, high[2])
+    array.push(fDir, 1)
+    array.push(fBar, bar_index)
+    array.push(fBox, showFVG ? box.new(bar_index - 2, low, bar_index + 5, high[2], border_color=color.new(color.green, 60), bgcolor=color.new(color.green, 85)) : na)
+if bearF
+    array.push(fTop, low[2])
+    array.push(fBot, high)
+    array.push(fDir, -1)
+    array.push(fBar, bar_index)
+    array.push(fBox, showFVG ? box.new(bar_index - 2, low[2], bar_index + 5, high, border_color=color.new(color.red, 60), bgcolor=color.new(color.red, 85)) : na)
+
+// Busca un FVG a favor de la estructura que el precio esté retesteando ahora
+int   hitDir = 0
+float hitTop = na
+float hitBot = na
+int n = array.size(fTop)
+if n > 0
+    for i = n - 1 to 0
+        int   d  = array.get(fDir, i)
+        float t  = array.get(fTop, i)
+        float b  = array.get(fBot, i)
+        int   fb = array.get(fBar, i)
+        bool dead = bar_index - fb > fvgMax or (d == 1 and close < b) or (d == -1 and close > t)
+        bool touch = bar_index > fb and (d == 1 ? low <= t and close >= b : high >= b and close <= t)
+        if not dead and showFVG and not na(array.get(fBox, i))
+            box.set_right(array.get(fBox, i), bar_index + 1)
+        if touch and hitDir == 0 and d == dir
+            hitDir := d
+            hitTop := t
+            hitBot := b
+        if dead or touch
+            array.remove(fTop, i)
+            array.remove(fBot, i)
+            array.remove(fDir, i)
+            array.remove(fBar, i)
+            array.remove(fBox, i)
+
+// ---------------- 61.8 de la temporalidad grande (contexto) ----------------
+float hH = request.security(syminfo.tickerid, htf, ta.highest(high, 20)[1], lookahead=barmerge.lookahead_on)
+float hL = request.security(syminfo.tickerid, htf, ta.lowest(low, 20)[1], lookahead=barmerge.lookahead_on)
+float fibUp = hH - 0.618 * (hH - hL)
+float fibDn = hL + 0.618 * (hH - hL)
 
 // ---------------- Día ----------------
 int  dayKey = year(time, TZ) * 10000 + month(time, TZ) * 100 + dayofmonth(time, TZ)
@@ -113,17 +148,15 @@ if newDay
     tradesToday := 0
 float tick = syminfo.mintick
 
-// Señal: el precio regresa a la zona (FVG en el 61.8) con tendencia alineada
-bool touchL = dir == 1 and not na(zTop) and low <= zTop and high[1] > zTop and trUp and not bosUp
-bool touchS = dir == -1 and not na(zTop) and high >= zBot and low[1] < zBot and trDn and not bosDn
-float eL = math.min(zTop, open)
-float eS = math.max(zBot, open)
-float slL = A - slBuf * tick
-float slS = A + slBuf * tick
-float tpL = eL + (B - A)          // segundo movimiento = mismo tamaño del impulso
-float tpS = eS - (A - B)
-bool okL = touchL and low > slL and (tpL - eL) / (eL - slL) >= minRR
-bool okS = touchS and high < slS and (eS - tpS) / (slS - eS) >= minRR
+// ---------------- Señal ----------------
+// Compra: impulso alcista (BOS arriba), el precio regresa al FVG alcista y lo respeta, tendencia y delta a favor.
+float slL = math.min(hitBot, low) - slBuf * tick
+float slS = math.max(hitTop, high) + slBuf * tick
+// TP = segundo movimiento: mismo tamaño del impulso desde la entrada (mínimo 2R)
+float tpL = na(impStart) ? close + (close - slL) * 2 : math.max(close + (impEnd - impStart), close + (close - slL) * 2)
+float tpS = na(impStart) ? close - (slS - close) * 2 : math.min(close - (impStart - impEnd), close - (slS - close) * 2)
+bool okL = hitDir == 1 and trUp and ofUp and close > slL and (tpL - close) / (close - slL) >= minRR
+bool okS = hitDir == -1 and trDn and ofDn and close < slS and (close - tpS) / (slS - close) >= minRR
 
 int extBars = input.int(20, "Largo de las cajas (velas)", minval=3, display=display.none)
 var int pos = 0
@@ -148,7 +181,6 @@ if pos == 0 and tradesToday < maxDay
         tTP := tpL
         tEn := close
         tradesToday += 1
-        zTop := na
     else if okS
         sigS := true
         pos := -1
@@ -156,7 +188,6 @@ if pos == 0 and tradesToday < maxDay
         tTP := tpS
         tEn := close
         tradesToday += 1
-        zTop := na
 if sigL or sigS
     int x2 = bar_index + extBars
     float ptsTP = math.abs(tTP - tEn)
@@ -171,6 +202,7 @@ if sigL or sigS
     label.new(x2, tSL, "SL " + str.tostring(tSL, format.mintick), style=label.style_label_left, color=color.red, textcolor=color.white, size=size.small)
     label.new(x2, tTP, "TP " + str.tostring(tTP, format.mintick), style=label.style_label_left, color=color.green, textcolor=color.white, size=size.small)
     label.new(bar_index, sigL ? low : high, sigL ? "COMPRA" : "VENTA", style=sigL ? label.style_label_up : label.style_label_down, color=sigL ? color.teal : color.maroon, textcolor=color.white, size=size.small)
-plot(dir != 0 ? lvl618 : na, "Fibo 61.8", color=color.new(color.orange, 40), style=plot.style_linebr)
+plot(showFib ? fibUp : na, "61.8 TF grande (compras)", color=color.new(color.orange, 30), style=plot.style_linebr)
+plot(showFib ? fibDn : na, "61.8 TF grande (ventas)", color=color.new(color.purple, 30), style=plot.style_linebr)
 alertcondition(sigL, "Norlan COMPRA", "Señal de COMPRA en {{ticker}} {{interval}}")
 alertcondition(sigS, "Norlan VENTA", "Señal de VENTA en {{ticker}} {{interval}}")
