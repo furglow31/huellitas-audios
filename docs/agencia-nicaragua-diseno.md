@@ -50,7 +50,7 @@ Todo esto vive en una **aplicación privada** (web app, como la Oficina IA), que
 - Norlan maneja TODO el dinero y las publicaciones; el sistema no toca dinero.
 
 ## Lo que falta de Norlan (insumos pendientes)
-1. El número nuevo (+505 sugerido) y un teléfono en Nicaragua con esa SIM (ahí llegan los códigos de WhatsApp).
+1. El número de WhatsApp y un teléfono en Nicaragua con esa SIM (ahí llegan los códigos de WhatsApp). **Dato sacado el 2026-12-08 a pedido de Norlan** de la sesión de WhatsApp Business que él abrió en su PC: **+505 5808 6987**, perfil «Pgoods» («Tu tienda online de confianza en Nicaragua») — es la línea actual de sus vendedoras. Queda registrado para la app; si la activación va sobre este número o sobre uno nuevo lo decide Norlan al activar.
 2. Quién es su persona física en Nicaragua y su WhatsApp.
 3. El primer inventario (lista de productos con cantidades; foto sirve).
 4. Que enseñe cómo se arman las direcciones/envíos (barrios, referencias, zonas driver propio vs. agencia).
@@ -70,6 +70,13 @@ Todo esto vive en una **aplicación privada** (web app, como la Oficina IA), que
 2. **Rechazos registrados y contados:** cuando una entrega es rechazada, se registra el rechazo, se lleva la cuenta de cuántos rechazados van (por día/semana/mes) y el pedido rechazado se puede **volver a agendar**.
 3. **Factura adjunta a la venta:** acceso para agregar la factura de cada venta, **en foto o escrita** (subir la foto de la factura o capturarla a mano), y que quede guardada con el pedido.
 4. **Chatbot por voz del director:** ya documentado arriba (chat de voz con Poly) — Norlan lo reconfirmó en este mismo mensaje: pedir por voz y que se cree automáticamente (productos, gastos, etc.).
+
+## Corrección y funciones nuevas (2026-12-09, dicho por Norlan)
+
+- **CORRECCIÓN — descuentos:** queda SIN EFECTO lo del «regateo hasta 20%» anotado en los ajustes del 2026-12-08. Norlan: «El veinte por ciento nunca te lo dije; no ofrezcas descuentos si yo no lo pongo.» Regla firme: la vendedora NO ofrece ni concede ningún descuento salvo los que Norlan haya puesto en el panel o en una promoción activa definida por él. (El 20% salió de lo observado en los chats de las vendedoras actuales; no es orden de Norlan.) Manual corregido el mismo día.
+- **Chat de voz completo en la app:** Norlan — y la persona que él asigne — puede HABLAR con la aplicación igual que habla con Poly: conversación por voz en los dos sentidos, no solo dictar un formulario. La app responde por voz y ejecuta lo pedido (crear productos, registrar gastos, consultar ventas/cuentas). Es la ampliación del «Pídele al panel» ya implementado en texto.
+- **Bots con audio:** las vendedoras deben poder RECIBIR los audios de los clientes (ya estaba en el manual) y también MANDAR audios con la voz aprobada. Pendiente de verificar con Clau en la revisión del viernes: si por la API oficial de WhatsApp pueden recibir/hacer llamadas de voz.
+- **Panel visual — Mapa de ventas de Nicaragua:** mapa interactivo del país (se puede acercar y alejar). Cada venta pone un punto en su ciudad/municipio con el número de ventas de ese lugar encima (un punto con «2» si van dos en León, «5» si van cinco en Managua, etc.). El punto nace **AMARILLO** cuando la venta se hace y pasa a **VERDE** cuando la entrega se completa. Todo en tiempo real. El mapa visible se reinicia cada semana (lunes a domingo) pero los datos quedan guardados. Botón para **descargar la foto del mapa**. Debajo del mapa: la fecha del día y el total de dinero ganado de lunes a domingo (se reinicia cada lunes). Norlan va a mandar una imagen de cómo quiere el acomodo exacto.
 
 ## Orden de trabajo Poly + Clau
 1. Poly: este diseño + la estructura de datos (inventario compartido, panel de precios, libro contable).
