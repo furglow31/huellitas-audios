@@ -1,0 +1,171 @@
+//@version=6
+// ============================================================================
+// Indicador de NORLAN — Señales v1
+// Misma lógica que «Estrategia Norlan v1». Marca COMPRA / VENTA con caja de TP
+// (verde) y de SL (roja), entrada, SL y TP con su precio. Cualquier mercado y
+// temporalidad, 24 horas. NO es consejo financiero.
+// ============================================================================
+indicator("Norlan — Señales v1", shorttitle="Norlan Señales", overlay=true,
+     max_lines_count=500, max_labels_count=500, max_boxes_count=500)
+
+// ---------------- Inputs ----------------
+int    pivLen  = input.int(3, "Fuerza del swing (velas a cada lado)", minval=1, display=display.none)
+float  fibLo   = input.float(0.5,   "Zona Fibo desde", step=0.01, display=display.none)
+float  fibHi   = input.float(0.705, "Zona Fibo hasta (61.8 en el medio)", step=0.01, display=display.none)
+int    slBuf   = input.int(2, "Ticks extra detrás del swing", minval=0, display=display.none)
+float  minRR   = input.float(1.0, "RR mínimo", step=0.25, display=display.none)
+int    maxDay  = input.int(2, "Máx. trades por día", minval=1, display=display.none)
+bool   useBE   = input.bool(false, "Stop a break-even al llegar a 1:1", display=display.none)
+string TZ      = input.string("America/New_York", "Reloj para el cambio de día", display=display.none)
+bool   tf1On   = input.bool(true, "Tendencia 15m", group="Tendencia en todas las temporalidades", display=display.none)
+bool   tf2On   = input.bool(true, "Tendencia 1H",  group="Tendencia en todas las temporalidades", display=display.none)
+bool   tf3On   = input.bool(true, "Tendencia 4H",  group="Tendencia en todas las temporalidades", display=display.none)
+bool   tf4On   = input.bool(true, "Tendencia Diario", group="Tendencia en todas las temporalidades", display=display.none)
+int    emaLen  = input.int(50, "EMA para medir la tendencia", group="Tendencia en todas las temporalidades", display=display.none)
+
+// ---------------- Tendencia (todas las temporalidades) ----------------
+f_tr(tf) =>
+    request.security(syminfo.tickerid, tf, close > ta.ema(close, emaLen) ? 1 : -1, lookahead=barmerge.lookahead_off)
+int tc  = close > ta.ema(close, emaLen) ? 1 : -1
+int t1  = timeframe.in_seconds() <= 900 and tf1On ? f_tr("15") : 0
+int t2  = timeframe.in_seconds() <= 3600 and tf2On ? f_tr("60") : 0
+int t3  = timeframe.in_seconds() <= 14400 and tf3On ? f_tr("240") : 0
+int t4  = tf4On ? f_tr("D") : 0
+bool trUp = tc == 1 and t1 >= 0 and t2 >= 0 and t3 >= 0 and t4 >= 0
+bool trDn = tc == -1 and t1 <= 0 and t2 <= 0 and t3 <= 0 and t4 <= 0
+
+// ---------------- Estructura: swings y BOS ----------------
+float ph = ta.pivothigh(high, pivLen, pivLen)
+float pl = ta.pivotlow(low, pivLen, pivLen)
+var float lastPH = na
+var float lastPL = na
+var int   lastPLBar = na
+var int   lastPHBar = na
+if not na(ph)
+    lastPH := ph
+    lastPHBar := bar_index - pivLen
+if not na(pl)
+    lastPL := pl
+    lastPLBar := bar_index - pivLen
+
+// Estado del setup: dir 1 = impulso alcista, -1 = bajista
+var int   dir = 0
+var float A = na      // origen del impulso (100%)
+var float B = na      // extremo del impulso (0%)
+var int   aBar = na
+var bool  brokeL = false
+var bool  brokeS = false
+bool bosUp = not na(lastPH) and close > lastPH and close[1] <= lastPH
+bool bosDn = not na(lastPL) and close < lastPL and close[1] >= lastPL
+if bosUp and not na(lastPL)
+    dir := 1
+    A := lastPL
+    aBar := lastPLBar
+    B := high
+else if bosDn and not na(lastPH)
+    dir := -1
+    A := lastPH
+    aBar := lastPHBar
+    B := low
+// el impulso sigue mientras hace nuevos extremos
+if dir == 1 and high > B
+    B := high
+if dir == -1 and low < B
+    B := low
+
+// ---------------- FVG dentro del impulso, en la zona del 61.8 ----------------
+var float zTop = na
+var float zBot = na
+float lvl618 = dir == 1 ? B - 0.618 * (B - A) : dir == -1 ? B + 0.618 * (A - B) : na
+float zHi = dir == 1 ? B - fibLo * (B - A) : dir == -1 ? B + fibHi * (A - B) : na
+float zLo = dir == 1 ? B - fibHi * (B - A) : dir == -1 ? B + fibLo * (A - B) : na
+// FVG alcista: low > high[2]; bajista: high < low[2]
+if dir == 1 and low > high[2] and bar_index - 2 >= aBar
+    float fT = low
+    float fB = high[2]
+    if fT >= zLo and fB <= zHi
+        if na(zTop) or math.abs((fT + fB) / 2 - lvl618) < math.abs((zTop + zBot) / 2 - lvl618)
+            zTop := fT
+            zBot := fB
+if dir == -1 and high < low[2] and bar_index - 2 >= aBar
+    float fT = low[2]
+    float fB = high
+    if fT >= zLo and fB <= zHi
+        if na(zTop) or math.abs((fT + fB) / 2 - lvl618) < math.abs((zTop + zBot) / 2 - lvl618)
+            zTop := fT
+            zBot := fB
+if bosUp or bosDn
+    zTop := na
+    zBot := na
+// setup se cae si el precio rompe el origen del impulso
+if dir == 1 and close < A
+    dir := 0
+    zTop := na
+if dir == -1 and close > A
+    dir := 0
+    zTop := na
+
+// ---------------- Día ----------------
+int  dayKey = year(time, TZ) * 10000 + month(time, TZ) * 100 + dayofmonth(time, TZ)
+bool newDay = dayKey != dayKey[1]
+var int tradesToday = 0
+if newDay
+    tradesToday := 0
+float tick = syminfo.mintick
+
+// Señal: el precio regresa a la zona (FVG en el 61.8) con tendencia alineada
+bool touchL = dir == 1 and not na(zTop) and low <= zTop and high[1] > zTop and trUp and not bosUp
+bool touchS = dir == -1 and not na(zTop) and high >= zBot and low[1] < zBot and trDn and not bosDn
+float eL = math.min(zTop, open)
+float eS = math.max(zBot, open)
+float slL = A - slBuf * tick
+float slS = A + slBuf * tick
+float tpL = eL + (B - A)          // segundo movimiento = mismo tamaño del impulso
+float tpS = eS - (A - B)
+bool okL = touchL and low > slL and (tpL - eL) / (eL - slL) >= minRR
+bool okS = touchS and high < slS and (eS - tpS) / (slS - eS) >= minRR
+
+int extBars = input.int(20, "Largo de las cajas (velas)", minval=3, display=display.none)
+var int pos = 0
+var float tSL = na
+var float tTP = na
+var float tEn = na
+if pos == 1 and (low <= tSL or high >= tTP)
+    bool w = high >= tTP and not (low <= tSL)
+    label.new(bar_index, w ? high : low, w ? "TP ✓" : "SL ✗", style=w ? label.style_label_down : label.style_label_up, color=w ? color.green : color.gray, textcolor=color.white, size=size.small)
+    pos := 0
+if pos == -1 and (high >= tSL or low <= tTP)
+    bool w = low <= tTP and not (high >= tSL)
+    label.new(bar_index, w ? low : high, w ? "TP ✓" : "SL ✗", style=w ? label.style_label_up : label.style_label_down, color=w ? color.green : color.gray, textcolor=color.white, size=size.small)
+    pos := 0
+bool sigL = false
+bool sigS = false
+if pos == 0 and tradesToday < maxDay
+    if okL
+        sigL := true
+        pos := 1
+        tSL := slL
+        tTP := tpL
+        tEn := close
+        tradesToday += 1
+        zTop := na
+    else if okS
+        sigS := true
+        pos := -1
+        tSL := slS
+        tTP := tpS
+        tEn := close
+        tradesToday += 1
+        zTop := na
+if sigL or sigS
+    int x2 = bar_index + extBars
+    box.new(bar_index, math.max(tEn, tTP), x2, math.min(tEn, tTP), border_color=color.green, bgcolor=color.new(color.green, 75))
+    box.new(bar_index, math.max(tEn, tSL), x2, math.min(tEn, tSL), border_color=color.red, bgcolor=color.new(color.red, 75))
+    line.new(bar_index, tEn, x2, tEn, color=color.orange, width=2)
+    label.new(x2, tEn, "Entrada " + str.tostring(tEn, format.mintick), style=label.style_label_left, color=color.orange, textcolor=color.black, size=size.small)
+    label.new(x2, tSL, "SL " + str.tostring(tSL, format.mintick), style=label.style_label_left, color=color.red, textcolor=color.white, size=size.small)
+    label.new(x2, tTP, "TP " + str.tostring(tTP, format.mintick), style=label.style_label_left, color=color.green, textcolor=color.white, size=size.small)
+    label.new(bar_index, sigL ? low : high, sigL ? "COMPRA" : "VENTA", style=sigL ? label.style_label_up : label.style_label_down, color=sigL ? color.teal : color.maroon, textcolor=color.white, size=size.small)
+plot(dir != 0 ? lvl618 : na, "Fibo 61.8", color=color.new(color.orange, 40), style=plot.style_linebr)
+alertcondition(sigL, "Norlan COMPRA", "Señal de COMPRA en {{ticker}} {{interval}}")
+alertcondition(sigS, "Norlan VENTA", "Señal de VENTA en {{ticker}} {{interval}}")
