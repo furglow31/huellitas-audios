@@ -207,3 +207,9 @@ plotshape(sweepL, "Barrido bajo", shape.triangleup, location.belowbar, color.ora
 plotshape(sweepS, "Barrido alto", shape.triangledown, location.abovebar, color.orange, size=size.tiny)
 plotshape(bearFvg, "FVG bajista", shape.circle, location.abovebar, color.new(color.red, 60), size=size.auto)
 plotshape(bullFvg, "FVG alcista", shape.circle, location.belowbar, color.new(color.green, 60), size=size.auto)
+// ---------------- Diagnóstico (contadores en la línea de estado) ----------------
+plot(ta.cum(inWin ? 1 : 0), "Velas en ventana", display=display.status_line)
+plot(ta.cum(bearFvg or bullFvg ? 1 : 0), "FVGs", display=display.status_line)
+plot(ta.cum(not na(poolL) or not na(poolH) ? 1 : 0), "Barridos crudos", display=display.status_line)
+plot(ta.cum(sweepL or sweepS ? 1 : 0), "Barridos con FVG", display=display.status_line)
+plot(ta.cum(ifvgL or ifvgS ? 1 : 0), "IFVG armados", display=display.status_line)
