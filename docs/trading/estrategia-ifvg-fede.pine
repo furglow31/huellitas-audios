@@ -28,8 +28,8 @@
 strategy("IFVG — Fede Esses (NQ) v1", shorttitle="IFVG FE v1", overlay=true,
      initial_capital=25000, currency=currency.USD,
      commission_type=strategy.commission.cash_per_contract,
-     commission_value=input.float(2.5, "Comisión por contrato (USD, por lado)"),
-     slippage=input.int(2, "Slippage (ticks)"),
+     commission_value=2.5,
+     slippage=2,
      margin_long=100, margin_short=100, pyramiding=0,
      process_orders_on_close=true,
      max_labels_count=500, max_boxes_count=100)
