@@ -23,3 +23,13 @@
 - **Campanita**: «clin clin» y aviso cada vez que entra un pedido nuevo (se puede silenciar).
 - **Descuentos**: columna «Descuento %» en Inventario, que solo pone el director; el pedido nuevo toma el precio con ese descuento. Sin descuento = precio completo.
 - Cada pedido tiene **Departamento** (para el mapa y la ficha del driver).
+
+## 10 dic (tarde) — revisión de Clau, punto por punto (versión 1796936762-a4b7)
+Arreglos:
+1. **Departamento real.** Si un pedido no trae departamento, ya no se le asigna uno inventado (antes salía uno "de ejemplo" en el mapa, la ficha y la pantalla grande). Ahora dice «Sin departamento», no pone pin, y en cada pedido hay un selector para corregirlo.
+2. **Precio final en Inventario.** Nueva columna que muestra el precio ya con el descuento. El descuento sigue con tope de 90%.
+3. **Descuento y cambios solo de Norlan.** La base de datos ya solo dejaba escribir al administrador. Ahora además quien entre sin permiso ve la nota «Solo lectura» y tiene los botones y campos bloqueados.
+4. **Validación.** Un pedido no se guarda con cantidad menor a 1 y los números no pueden ser negativos.
+
+Probado en Chrome sin interfaz con datos de prueba, sin errores de página: mapa, pines, total de la semana, campanita con aviso, pantalla grande, foto del mapa, entregar y revertir stock, rechazo con motivo, modo solo lectura.
+Falta la segunda revisión de Poly. No se activa nada ni se sube a Firebase sin el «listo» de Norlan.
