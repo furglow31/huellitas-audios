@@ -11,7 +11,8 @@ strategy("IFVG Fede — Clau v2", shorttitle="IFVG Clau v2", overlay=true,
      initial_capital=25000, currency=currency.USD,
      default_qty_type=strategy.fixed, default_qty_value=1,
      commission_type=strategy.commission.cash_per_contract, commission_value=2.5,
-     slippage=2, pyramiding=0, process_orders_on_close=true)
+     slippage=2, pyramiding=0, process_orders_on_close=true,
+     margin_long=0, margin_short=0)  // sin chequeo de margen: con 25K y margen 100% el NQ nunca entraba
 
 // ---------------- Inputs ----------------
 string TZ       = input.string("America/New_York", "Zona horaria")
