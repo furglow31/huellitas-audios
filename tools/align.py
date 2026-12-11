@@ -1,6 +1,6 @@
 import re,subprocess,sys,json
 def segs(mp3):
-    out=subprocess.run(['ffmpeg','-hide_banner','-i',mp3,'-af','silencedetect=n=-35dB:d=0.3','-f','null','-'],capture_output=True,text=True).stderr
+    out=subprocess.run(['ffmpeg','-hide_banner','-i',mp3,'-af','silencedetect=n=-33dB:d=0.13','-f','null','-'],capture_output=True,text=True).stderr
     ss=[float(x) for x in re.findall(r'silence_start: ([\d.]+)',out)]; se=[float(x) for x in re.findall(r'silence_end: ([\d.]+)',out)]
     dur=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',mp3],capture_output=True,text=True).stdout)
     starts=[0.0]+se; ends=ss+[dur]
@@ -25,9 +25,11 @@ def align(mp3,md):
             for k in range(j-1,-1,-1):
                 acc+=sd[k]
                 if best[i-1][k]<INF:
-                    c=best[i-1][k]+(acc-exp)**2/ max(exp,0.5)
+                    import math
+                    cps=len(L[i-1])/max(acc,0.01)
+                    c=best[i-1][k]+(math.log(max(acc,0.01)/exp))**2*len(L[i-1])+(8 if cps>28 or cps<8 else 0)
                     if c<best[i][j]: best[i][j]=c; prv[i][j]=k
-                if acc>exp*2.2+2: break
+                if acc>exp*3+2: break
     res=[]; j=m
     for i in range(n,0,-1):
         k=prv[i][j]; res.append((S[k][0],S[j-1][1],L[i-1])); j=k
