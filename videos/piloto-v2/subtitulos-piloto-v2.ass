@@ -1,0 +1,30 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Baloo 2,92,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,9,3,2,60,60,500,1
+Style: Top,Baloo 2,104,&H0000D7FF,&H000000FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,10,3,8,50,50,200,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.05,Sub,,0,0,0,,{\fad(80,60)}¿Tu perro da vueltas y vueltas\Nantes de acostarse?
+Dialogue: 0,0:00:03.45,0:00:04.35,Sub,,0,0,0,,{\fad(80,60)}No está loco.
+Dialogue: 0,0:00:04.55,0:00:07.55,Sub,,0,0,0,,{\fad(80,60)}Es algo que heredó\Nde sus antepasados, los lobos.
+Dialogue: 0,0:00:07.95,0:00:10.40,Sub,,0,0,0,,{\fad(80,60)}En la naturaleza, girar\Naplastaba el pasto y las hojas
+Dialogue: 0,0:00:10.40,0:00:12.95,Sub,,0,0,0,,{\fad(80,60)}para hacer una cama suave.
+Dialogue: 0,0:00:13.35,0:00:15.60,Sub,,0,0,0,,{\fad(80,60)}También le servía para revisar\Nque no hubiera peligro,
+Dialogue: 0,0:00:15.60,0:00:18.00,Sub,,0,0,0,,{\fad(80,60)}como bichos o serpientes.
+Dialogue: 0,0:00:18.45,0:00:19.05,Sub,,0,0,0,,{\fad(80,60)}Y hay más:
+Dialogue: 0,0:00:19.35,0:00:21.75,Sub,,0,0,0,,{\fad(80,60)}al girar deja su olor,
+Dialogue: 0,0:00:22.05,0:00:23.25,Sub,,0,0,0,,{\fad(80,60)}como diciendo\N«este lugar es mío».
+Dialogue: 0,0:00:23.75,0:00:26.20,Sub,,0,0,0,,{\fad(80,60)}Si da muchas vueltas\Ny le cuesta acostarse,
+Dialogue: 0,0:00:26.50,0:00:27.45,Sub,,0,0,0,,{\fad(80,60)}puede ser dolor:
+Dialogue: 0,0:00:27.65,0:00:28.75,Sub,,0,0,0,,{\fad(80,60)}llévalo al veterinario.
+Dialogue: 0,0:00:29.25,0:00:30.55,Sub,,0,0,0,,{\fad(80,60)}¿Tu perro también lo hace?
+Dialogue: 0,0:00:30.95,0:00:32.25,Sub,,0,0,0,,{\fad(80,60)}Cuéntanos en los comentarios
+Dialogue: 0,0:00:32.55,0:00:34.90,Sub,,0,0,0,,{\fad(80,60)}Síguenos en\NHuellitas Curiosas
+Dialogue: 0,0:00:00.00,0:00:04.40,Top,,0,0,0,,{\fad(0,200)}¿POR QUÉ TU PERRO\NDA VUELTAS?
