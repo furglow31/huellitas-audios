@@ -1,0 +1,77 @@
+[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Baloo 2,92,&H00FFFFFF,&H0000D7FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,5,40,40,0,1
+Style: Top,Baloo 2,96,&H0000C8FF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,2,0,1,7,3,8,40,40,110,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:01:06.78,Top,,0,0,0,,PARTE 1
+Dialogue: 0,0:00:00.12,0:00:01.36,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k13}No {\k41}quiero {\k48}casarme
+Dialogue: 0,0:00:01.31,0:00:01.85,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k20}con {\k20}él,
+Dialogue: 0,0:00:01.80,0:00:02.20,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k34}mamá…
+Dialogue: 0,0:00:02.15,0:00:02.97,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k20}¡no {\k13}lo {\k27}amo!
+Dialogue: 0,0:00:03.62,0:00:04.82,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k15}En {\k30}esta {\k53}familia
+Dialogue: 0,0:00:04.77,0:00:05.59,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k15}no {\k15}se {\k30}casa
+Dialogue: 0,0:00:05.54,0:00:06.28,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k23}por {\k38}amor,
+Dialogue: 0,0:00:06.23,0:00:06.74,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k46}Lucía.
+Dialogue: 0,0:00:06.69,0:00:07.58,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k15}Se {\k30}casa {\k23}por
+Dialogue: 0,0:00:07.53,0:00:08.12,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k53}dinero.
+Dialogue: 0,0:00:08.62,0:00:09.64,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k55}Fernando {\k34}Kiwi,
+Dialogue: 0,0:00:09.59,0:00:10.55,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k13}el {\k41}hombre {\k20}más
+Dialogue: 0,0:00:10.50,0:00:11.66,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k27}rico {\k20}del {\k48}pueblo,
+Dialogue: 0,0:00:11.61,0:00:12.64,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k34}llegó {\k6}a {\k41}cerrar
+Dialogue: 0,0:00:12.59,0:00:13.27,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k13}el {\k41}trato.
+Dialogue: 0,0:00:13.62,0:00:14.44,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k21}Muy {\k49}pronto,
+Dialogue: 0,0:00:14.39,0:00:15.08,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k14}mi {\k42}reina,
+Dialogue: 0,0:00:15.03,0:00:16.07,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k28}todo {\k28}esto {\k28}será
+Dialogue: 0,0:00:16.02,0:00:16.63,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k56}nuestro.
+Dialogue: 0,0:00:17.28,0:00:18.50,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k33}Pero {\k25}esa {\k41}misma
+Dialogue: 0,0:00:18.45,0:00:19.01,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k50}tarde…
+Dialogue: 0,0:00:18.96,0:00:20.51,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k16}un {\k75}forastero {\k41}llegó
+Dialogue: 0,0:00:20.46,0:00:21.93,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k8}a {\k25}Los {\k91}Naranjales.
+Dialogue: 0,0:00:22.28,0:00:23.51,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k42}Busco {\k67}trabajo.
+Dialogue: 0,0:00:23.46,0:00:24.94,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k16}Sé {\k42}domar {\k67}caballos
+Dialogue: 0,0:00:24.89,0:00:26.45,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k8}y {\k50}cuidar {\k75}naranjos.
+Dialogue: 0,0:00:27.10,0:00:27.65,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k49}¡Lucía!
+Dialogue: 0,0:00:27.60,0:00:28.57,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k14}Se {\k14}te {\k49}cayeron
+Dialogue: 0,0:00:28.52,0:00:29.49,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k21}las {\k63}naranjas…
+Dialogue: 0,0:00:29.44,0:00:30.48,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k14}¿o {\k14}el {\k56}corazón?
+Dialogue: 0,0:00:31.13,0:00:31.45,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k27}Tú…
+Dialogue: 0,0:00:31.40,0:00:32.90,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k45}¿cómo {\k18}te {\k63}llamas?
+Dialogue: 0,0:00:33.55,0:00:34.07,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k47}Diego.
+Dialogue: 0,0:00:34.02,0:00:35.02,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k39}Diego {\k47}Limón,
+Dialogue: 0,0:00:34.97,0:00:36.13,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k31}para {\k71}servirle,
+Dialogue: 0,0:00:36.08,0:00:36.68,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k55}señora.
+Dialogue: 0,0:00:37.33,0:00:38.51,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k14}No {\k22}hay {\k59}trabajo.
+Dialogue: 0,0:00:38.46,0:00:39.63,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k59}¡Lárgate {\k14}de {\k22}mis
+Dialogue: 0,0:00:39.58,0:00:40.23,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k59}tierras!
+Dialogue: 0,0:00:40.88,0:00:41.51,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k57}Déjalo,
+Dialogue: 0,0:00:41.46,0:00:42.17,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k65}Toronja…
+Dialogue: 0,0:00:42.12,0:00:43.40,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k16}¿o {\k49}tienes {\k41}miedo
+Dialogue: 0,0:00:43.35,0:00:44.06,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k16}de {\k41}algo?
+Dialogue: 0,0:00:44.71,0:00:45.69,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k37}Está {\k46}bien.
+Dialogue: 0,0:00:45.64,0:00:46.53,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k37}Pero {\k9}a {\k18}la
+Dialogue: 0,0:00:46.48,0:00:47.27,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k74}primera…
+Dialogue: 0,0:00:47.22,0:00:47.92,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k18}te {\k37}vas.
+Dialogue: 0,0:00:48.57,0:00:49.37,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k22}Esa {\k44}noche,
+Dialogue: 0,0:00:49.32,0:00:50.42,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k14}en {\k14}el {\k59}establo,
+Dialogue: 0,0:00:50.37,0:00:51.47,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k37}Diego {\k29}sacó {\k22}una
+Dialogue: 0,0:00:51.42,0:00:52.52,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k29}foto {\k22}que {\k37}nadie
+Dialogue: 0,0:00:52.47,0:00:53.27,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k37}debía {\k29}ver.
+Dialogue: 0,0:00:53.57,0:00:54.64,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k17}La {\k76}hacienda…
+Dialogue: 0,0:00:54.59,0:00:55.50,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k17}en {\k59}llamas.
+Dialogue: 0,0:00:55.45,0:00:56.95,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k34}Hace {\k51}veinte {\k42}años.
+Dialogue: 0,0:00:57.60,0:00:58.66,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k31}Vine {\k7}a {\k46}cobrar
+Dialogue: 0,0:00:58.61,0:00:59.36,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k15}lo {\k23}que {\k15}me
+Dialogue: 0,0:00:59.31,0:01:00.06,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k70}quitaron…
+Dialogue: 0,0:01:00.01,0:01:01.07,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k46}cueste {\k15}lo {\k23}que
+Dialogue: 0,0:01:01.02,0:01:01.62,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k54}cueste.
+Dialogue: 0,0:01:02.27,0:01:03.16,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k14}Lo {\k21}que {\k35}Diego
+Dialogue: 0,0:01:03.11,0:01:03.79,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k14}no {\k42}sabía…
+Dialogue: 0,0:01:03.74,0:01:04.77,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k14}es {\k21}que {\k49}alguien
+Dialogue: 0,0:01:04.72,0:01:06.25,Sub,,0,0,0,,{\pos(540,1380)\fad(60,0)}{\k14}lo {\k42}estaba {\k77}escuchando.
