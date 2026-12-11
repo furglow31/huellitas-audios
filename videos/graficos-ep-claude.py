@@ -294,7 +294,109 @@ def cab_draw(c, t, lt, k):
     elif k == 17:
         comments(c, lt, [("¡La inclina a la derecha!", PAL[2]), ("El mío es un genio", PAL[1]), ("Voy a probar ya", PAL[0])])
 
-EPS = {"lagrimas": lag_draw, "cabeza": cab_draw}
+
+# ---------------- NARIZ ----------------
+def nose(c, x, y, s, seed=1):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    c.move_to(0, -70); c.curve_to(90, -75, 120, -20, 95, 20); c.curve_to(70, 60, 20, 70, 0, 75)
+    c.curve_to(-20, 70, -70, 60, -95, 20); c.curve_to(-120, -20, -90, -75, 0, -70); c.close_path()
+    c.set_source_rgb(.18, .12, .16); c.fill_preserve(); c.save(); c.clip()
+    rnd = random.Random(seed)
+    for i in range(90):
+        px, py = rnd.uniform(-110, 110), rnd.uniform(-75, 75)
+        c.set_source_rgba(.32, .24, .3, 1); c.arc(px, py, rnd.uniform(4, 9), 0, TAU); c.fill()
+    c.restore()
+    c.set_source_rgb(.05, .03, .05)
+    for sx in (-1, 1):
+        c.save(); c.translate(sx * 45, 5); c.rotate(sx * .5); c.scale(1, .55); c.arc(0, 0, 26, 0, TAU); c.restore(); c.fill()
+    c.set_source_rgba(1, 1, 1, .35); c.save(); c.translate(-30, -45); c.scale(1.6, .6); c.arc(0, 0, 14, 0, TAU); c.restore(); c.fill()
+    c.restore()
+
+def fprint(c, x, y, s, col=(.2, .5, .95)):
+    c.save(); c.translate(x, y); c.scale(s, s); c.set_source_rgb(*col); c.set_line_width(6); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for i in range(1, 9):
+        c.save(); c.scale(.75, 1); c.arc(0, 10, i * 13, math.pi * (1.05 + .02 * i), math.pi * (1.95 - .02 * i)); c.restore(); c.stroke()
+        c.save(); c.scale(.75, 1); c.arc(0, 10, i * 13, .15, math.pi - .15 - .02 * i); c.restore(); c.stroke()
+    c.restore()
+
+def phone(c, x, y, s):
+    c.save(); c.translate(x, y); c.scale(s, s)
+    c.set_source_rgb(.15, .15, .2); rrect(c, -90, -170, 180, 340, 30); c.fill()
+    c.set_source_rgb(.85, .95, 1); rrect(c, -78, -150, 156, 290, 18); c.fill()
+    c.restore()
+
+def nar_draw(c, t, lt, k):
+    cx, cy = W / 2, H / 2; pop = ease(lt / .45)
+    if k == 2: return reuse(c, "logo", lt)
+    if k == 5: return reuse(c, "study", lt)
+    if k == 17: return reuse(c, "follow", lt)
+    pals = [((.35, .75, 1), (.6, .45, 1)), ((1, .5, .3), (1, .35, .6)), ((.3, .85, .75), (.3, .55, 1)), ((1, .75, .2), (1, .45, .45))]
+    T.bg(c, t, *pals[k % 4])
+    if k == 0:
+        nose(c, cx - 190, cy + 40, 1.9 * pop); fprint(c, cx + 220, cy + 40, 1.6 * ease((lt - .5) / .4))
+        text(c, "=", cx + 20, cy + 40, 160, family="Anton", col=(1, .9, .3), scale=ease((lt - .3) / .4))
+        text(c, "¡HUELLA DIGITAL!", cx, 90, 100, col=(1, 1, 1), scale=pop)
+    elif k == 1:
+        c.save(); c.translate(cx, cy + 30); c.rotate(lt * .3); c.set_source_rgb(.3, .6, 1); c.arc(0, 0, 250 * pop, 0, TAU); c.fill_preserve(); c.set_source_rgb(.12, .05, .2); c.set_line_width(10); c.stroke()
+        c.set_source_rgb(.3, .85, .4)
+        for (px, py, r) in [(-80, -60, 90), (90, 40, 110), (-40, 130, 60)]: c.arc(px * pop, py * pop, r * pop, 0, TAU); c.fill()
+        c.restore(); nose(c, cx, cy + 30, 1.1 * ease((lt - .4) / .4))
+        text(c, "1 en el mundo", cx, 90, 96, col=(1, .9, .3), scale=pop)
+    elif k == 3:
+        nose(c, cx, cy + 30, 3.3 * pop)
+        mx = cx - 120 + 150 * math.sin(lt * 1.6); my = cy - 20 + 80 * math.cos(lt * 1.3)
+        c.set_source_rgba(.8, .95, 1, .35); c.arc(mx, my, 110, 0, TAU); c.fill(); c.set_source_rgb(1, 1, 1); c.set_line_width(16); c.arc(mx, my, 110, 0, TAU); c.stroke()
+        c.set_line_width(28); c.set_line_cap(cairo.LINE_CAP_ROUND); c.move_to(mx + 80, my + 80); c.line_to(mx + 170, my + 170); c.stroke()
+        text(c, "rayitas · bolitas · surcos", cx, 80, 70, scale=pop)
+    elif k == 4:
+        for i in range(3):
+            p = ease((lt - i * .35) / .4); nose(c, 200 + i * 340, cy + 30, .95 * p, seed=i + 3)
+            text(c, ["A", "B", "C"][i], 200 + i * 340, cy + 200, 80, col=(1, .9, .3), scale=p)
+        text(c, "¡Todas distintas!", cx, 90, 96, scale=pop)
+    elif k == 6:
+        c.save(); c.translate(cx, cy + 40); c.scale(pop, pop); card(c, -330, -230, 660, 430, fill=(.15, .18, .3))
+        nose(c, -140, -10, 1.0); fprint(c, 160, -10, 1.0, (.4, 1, .6))
+        c.set_source_rgba(.4, 1, .6, .8); c.set_line_width(8); y = -200 + (lt * 260) % 400; c.move_to(-300, y); c.line_to(300, y); c.stroke()
+        text(c, "¡COINCIDE!", 0, 160, 64, col=(.4, 1, .6), outline=(.1, .1, .2), ow=4); c.restore()
+        text(c, "Reconoce a cada perro", cx, 80, 76, scale=pop)
+    elif k == 7:
+        for i, (lbl, xx) in enumerate([("Cachorro", 260), ("Adulto", W - 260)]):
+            p = ease((lt - i * .6) / .4); nose(c, xx, cy + 30, 1.3 * p, seed=7)
+            text(c, lbl, xx, cy + 220, 64, col=(1, .9, .3), scale=p)
+        text(c, "=", cx, cy + 30, 160, family="Anton", scale=ease((lt - 1) / .4))
+        text(c, "¡No cambia!", cx, 80, 96, scale=pop)
+    elif k in (8, 9):
+        phone(c, cx, cy + 40, 2.2 * pop); nose(c, cx, cy + 20, .9 * pop)
+        c.set_source_rgba(.2, .9, .5, .9); c.set_line_width(6); y = cy - 140 + (lt * 200) % 300; c.move_to(cx - 150, y); c.line_to(cx + 150, y); c.stroke()
+        text(c, "Escanea la nariz" if k == 8 else "¡Encuentra perritos!", cx, 80, 84, scale=pop)
+    elif k in (10, 11, 12):
+        person(c, 230, cy + 160, 2.0, (.25, .7, .9))
+        dog(c, cx + 40, cy + 230, 1.6 * pop)
+        if k >= 11: phone(c, W - 250, cy - 40, 1.2 * ease(lt / .4))
+        if k == 12:
+            for i in range(3): person(c, W - 300 + i * 110, cy + 200, 1.2 * ease((lt - i * .2) / .4), PAL[i])
+            heart(c, W - 190, cy - 180, 1.4 * pop)
+        text(c, ["Llega perdido...", "Foto a la nariz", "¡Aparece su familia!"][k - 10], cx, 80, 84, col=(1, .9, .3), scale=pop)
+    elif k == 13:
+        labels = ["gato", "vaca", "lobo"]
+        for i in range(3):
+            p = ease((lt - i * .5) / .4); x = 200 + i * 340
+            c.save(); c.translate(x, cy + 40); c.scale(p, p); card(c, -150, -170, 300, 340); nose(c, 0, -20, .9, seed=11 + i); text(c, labels[i], 0, 120, 64, col=(.3, .2, .4), outline=(1, 1, 1), ow=3); c.restore()
+        text(c, "¡Ellos también!", cx, 80, 96, scale=pop)
+    elif k in (14, 15):
+        c.save(); c.translate(cx, cy + 40); c.scale(pop, pop)
+        c.set_source_rgba(.8, .93, 1, .85); rrect(c, -330, -250, 660, 460, 20); c.fill_preserve(); c.set_source_rgb(1, 1, 1); c.set_line_width(24); c.stroke()
+        c.set_line_width(12); c.move_to(0, -250); c.line_to(0, 210); c.move_to(-330, -20); c.line_to(330, -20); c.stroke()
+        c.set_source_rgba(.5, .55, .7, .55); c.save(); c.translate(-120, 60); c.scale(1.4, 1); c.arc(0, 0, 70, 0, TAU); c.restore(); c.fill()
+        if k == 15:
+            c.set_source_rgb(1, .3, .5); c.set_line_width(10); c.set_line_cap(cairo.LINE_CAP_ROUND)
+            c.move_to(80, 120); c.curve_to(120, 40, 160, 160, 200, 80); c.curve_to(230, 30, 250, 140, 290, 100); c.stroke()
+        c.restore()
+        text(c, "¡Su firma!" if k == 15 else "La ventana...", cx, 80, 100, col=(1, .9, .3), scale=pop)
+    elif k == 16:
+        comments(c, lt, [("¡Mi ventana está llena!", PAL[2]), ("No sabía que era única", PAL[1]), ("Mi perro firma todo jaja", PAL[0])])
+
+EPS = {"lagrimas": lag_draw, "cabeza": cab_draw, "nariz": nar_draw}
 
 def render(ep, starts, dur, only=None):
     fn = EPS[ep]
