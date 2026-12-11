@@ -1,0 +1,43 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Baloo 2,78,&H00FFFFFF,&H000000FF,&H00401A2E,&H64000000,-1,0,0,0,100,100,0,0,1,10,3,5,30,30,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.42,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}¡Tu perro hace popó\Nmirando hacia el norte!
+Dialogue: 0,0:00:02.69,0:00:04.03,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Y no es casualidad…
+Dialogue: 0,0:00:04.24,0:00:06.64,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}hay un estudio científico\Nque lo comprueba.
+Dialogue: 0,0:00:07.04,0:00:09.58,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Hola, soy Toby,\Nde Huellitas Curiosas,
+Dialogue: 0,0:00:09.60,0:00:13.13,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}y hoy te cuento uno de los\Nsecretos más raros de los perros.
+Dialogue: 0,0:00:13.55,0:00:17.02,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Unos científicos de Praga,\Nen República Checa, y de Alemania…
+Dialogue: 0,0:00:17.25,0:00:21.78,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}…siguieron a 70 perros\Nde 37 razas durante dos años.
+Dialogue: 0,0:00:22.09,0:00:22.82,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}¿Y qué hacían?
+Dialogue: 0,0:00:23.11,0:00:26.63,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Anotar con una brújula hacia\Ndónde miraba cada perro…
+Dialogue: 0,0:00:26.71,0:00:28.22,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}¡mientras hacía popó!
+Dialogue: 0,0:00:28.53,0:00:30.61,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Casi mil novecientas veces.
+Dialogue: 0,0:00:31.01,0:00:33.63,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Y el resultado los dejó\Ncon la boca abierta:
+Dialogue: 0,0:00:33.87,0:00:36.67,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}cuando el campo magnético\Nde la Tierra estaba tranquilo,
+Dialogue: 0,0:00:36.81,0:00:39.53,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}los perros se ponían\Nen línea norte-sur.
+Dialogue: 0,0:00:39.77,0:00:42.57,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Como si tuvieran una brújula\Nescondida en el cuerpo.
+Dialogue: 0,0:00:42.99,0:00:44.98,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Pero cuando el campo\Nmagnético se alteraba,
+Dialogue: 0,0:00:45.00,0:00:47.33,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}por ejemplo con\Ntormentas del Sol…
+Dialogue: 0,0:00:47.54,0:00:50.92,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}…los perros se confundían y se\Nponían en cualquier dirección.
+Dialogue: 0,0:00:51.33,0:00:52.11,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Y otra cosa:
+Dialogue: 0,0:00:52.29,0:00:54.61,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}con correa no lo\Nhacían tan seguido.
+Dialogue: 0,0:00:54.83,0:00:56.86,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Necesitan libertad\Npara escoger.
+Dialogue: 0,0:00:57.20,0:01:01.11,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Por eso, a veces tu perro da\Nvueltas y vueltas antes de hacer:
+Dialogue: 0,0:01:01.31,0:01:03.00,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}puede estar\Nbuscando su norte.
+Dialogue: 0,0:01:03.40,0:01:04.59,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Y lo más curioso:
+Dialogue: 0,0:01:04.72,0:01:07.88,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}los científicos todavía\Nno saben por qué lo hacen.
+Dialogue: 0,0:01:08.13,0:01:09.17,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}¡Es un misterio!
+Dialogue: 0,0:01:09.55,0:01:11.47,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Mañana, cuando\Nlo saques a pasear,
+Dialogue: 0,0:01:11.65,0:01:13.36,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}fíjate hacia dónde mira…
+Dialogue: 0,0:01:13.54,0:01:15.18,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}…y cuéntame\Nen los comentarios
+Dialogue: 0,0:01:15.20,0:01:17.09,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}si tu perro también\Nes una brújula.
+Dialogue: 0,0:01:17.38,0:01:20.43,Sub,,0,0,0,,{\pos(540,975)\fscx80\fscy80\t(0,120,\fscx100\fscy100)}Sígueme para más\Nsecretos de perros. ¡Guau!
